@@ -1,0 +1,2273 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>英語タイピング防衛ゲーム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#20304a;--blue:#2b7de0;--sky:#bfe7ff;--pink:#ff5f8f;--gold:#ffb300;--green:#35b558;--card:#fff;--mut:#5b6b82}
+html,body{margin:0;padding:0}
+body{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;color:var(--ink);
+background:linear-gradient(180deg,#8fd4ff 0,#c9efff 45%,#e8fbff 100%);min-height:100dvh;
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font-family:inherit;cursor:pointer;border:none}
+.wrap{max-width:1060px;margin:0 auto;padding:14px 14px 30px}
+.hidden{display:none!important}
+/* ---------- setup ---------- */
+.hero{text-align:center;padding:10px 0 2px}
+.hero h1{font-size:clamp(30px,6vw,52px);margin:0;font-weight:800;letter-spacing:.02em;color:#174a86;
+text-shadow:0 3px 0 #fff,0 6px 14px rgba(23,74,134,.25)}
+.hero h1 .accent{color:var(--pink)}
+.hero p{margin:6px 0 0;font-weight:700;color:#2c5a8a;font-size:clamp(14px,2.6vw,18px)}
+.panel{background:rgba(255,255,255,.92);border-radius:22px;padding:16px 18px;margin-top:14px;
+box-shadow:0 8px 24px rgba(23,74,134,.16);border:3px solid #fff}
+.panel h2{margin:0 0 10px;font-size:19px;color:#174a86}
+.panel h2 .step{display:inline-block;background:var(--blue);color:#fff;border-radius:999px;
+padding:2px 12px;font-size:14px;margin-right:8px;vertical-align:2px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;min-height:52px;border-radius:14px;background:#e8f3ff;color:#174a86;
+font-size:17px;font-weight:800;padding:8px 10px;border:3px solid transparent;transition:.12s}
+.seg button small{display:block;font-size:12px;font-weight:700;color:var(--mut)}
+.seg button.on{background:var(--blue);color:#fff;border-color:#174a86;box-shadow:0 4px 0 #174a86}
+.seg button.on small{color:#d6ecff}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.units button{min-height:58px;border-radius:14px;background:#fff7e6;color:var(--ink);text-align:left;
+padding:8px 12px;border:3px solid #ffe1a8;font-weight:800;font-size:15px;line-height:1.25}
+.units button small{display:block;font-weight:700;color:var(--mut);font-size:12px}
+.units button.on{background:#fff0c9;border-color:var(--gold);box-shadow:0 4px 0 #d98e00}
+/* Unit選択の中の道案内ボタン（単元の代わりに選ぶ問題セット） */
+.units button.dirbtn{grid-column:span 2;background:#e8f3ff;border-color:#9fd0ff;color:#174a86}
+.units button.dirbtn.on{background:var(--blue);border-color:#174a86;color:#fff;box-shadow:0 4px 0 #174a86}
+.units button.dirbtn.on small{color:#d6ecff}
+@media (max-width:420px){.units{grid-template-columns:1fr 1fr}.units button.dirbtn{grid-column:1/-1}}
+.selinfo{margin-top:10px;font-weight:700;color:#2c5a8a;font-size:14px}
+details.wordlist{margin-top:10px;background:#f2f9ff;border-radius:14px;padding:10px 14px}
+details.wordlist summary{font-weight:800;color:#174a86;cursor:pointer;min-height:36px;display:flex;align-items:center}
+.wordlist .cols{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px;font-size:15px;margin-top:6px}
+.wordlist .cols div{padding:2px 0;border-bottom:1px dashed #cfe6f7}
+.wordlist b{color:#174a86}
+.wordlist .expr{grid-column:1/-1}
+.startbtn{display:block;width:100%;margin-top:16px;min-height:72px;border-radius:20px;font-size:28px;font-weight:800;
+color:#fff;background:linear-gradient(180deg,#ff7ba6,#ff4f86);box-shadow:0 6px 0 #c62b5c,0 12px 24px rgba(255,79,134,.4)}
+.startbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #c62b5c}
+.howto{font-size:15px;line-height:1.75;font-weight:500}
+.howto b{color:#c62b5c}
+.recgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.recbox{background:#f2f9ff;border-radius:14px;padding:10px 14px}
+.recbox h3{margin:0 0 6px;font-size:16px;color:#174a86}
+.recbox ol{margin:0;padding-left:22px;font-size:15px;line-height:1.7}
+.recbox .none{color:var(--mut);font-size:14px}
+.recbox .sc{font-weight:800;color:#c62b5c}
+.clearbtn{margin-top:12px;min-height:44px;padding:8px 18px;border-radius:12px;background:#ffe3e3;color:#b02a2a;font-weight:800;font-size:15px}
+.clearbtn.armed{background:#e23b3b;color:#fff}
+/* ---------- game ---------- */
+#game{height:100dvh;display:flex;flex-direction:column;max-width:1180px;margin:0 auto;padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.hud{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch}
+.chip{background:rgba(255,255,255,.94);border-radius:12px;padding:4px 12px;font-weight:800;font-size:15px;
+display:flex;align-items:center;gap:6px;box-shadow:0 3px 8px rgba(23,74,134,.18);min-height:40px}
+.chip .lab{font-size:11px;color:var(--mut);display:block;line-height:1}
+.chip .val{font-size:19px;line-height:1.1}
+.chip.score .val{color:#c62b5c}
+.chip.combo.hot{background:#fff0c9}
+.chip.combo.hot .val{color:#d98e00}
+.chip.time.low{background:#ffe3e3}.chip.time.low .val{color:#d92b2b}
+.chip.diff{background:#eef6ff}
+.chip.diff .val{color:#174a86}
+.chip.diff.lv3{background:#e9f9ee}.chip.diff.lv4{background:#fff7e0}
+.chip.diff.lv5{background:#ffeedd}.chip.diff.lv6{background:#ffe9f1}
+.chip.diff.lv7{background:#f3e2ff}.chip.diff.lv8{background:#ffd3e2}
+.hud .spacer{flex:1}
+.iconbtn{min-width:44px;min-height:40px;border-radius:12px;background:rgba(255,255,255,.94);font-size:19px;
+box-shadow:0 3px 8px rgba(23,74,134,.18);padding:4px 10px;font-weight:800;color:#174a86}
+#field{position:relative;flex:1;min-height:120px;margin-top:8px;border-radius:20px;overflow:hidden;container-type:size;
+background:linear-gradient(180deg,#7ecbf7 0%,#b9e6ff 55%,#d9f7d0 78%,#8fd97a 78.5%,#6fc75e 100%);
+box-shadow:inset 0 0 0 3px rgba(255,255,255,.7),0 10px 26px rgba(23,74,134,.25)}
+.cloud{position:absolute;background:#fff;border-radius:999px;opacity:.9;animation:drift linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:55%;height:160%;left:14%;top:-90%}
+.cloud::after{width:40%;height:120%;right:12%;top:-60%}
+@keyframes drift{from{transform:translateX(30px)}to{transform:translateX(-46vw)}}
+#castle{position:absolute;left:2px;bottom:16%;width:104px;z-index:3;transition:transform .1s}
+#defenseline{position:absolute;top:0;bottom:0;width:0;border-left:4px dashed rgba(217,43,43,.9);z-index:2;pointer-events:none}
+#defenseline span{position:absolute;top:8px;left:5px;writing-mode:vertical-rl;background:#d92b2b;color:#fff;
+border-radius:999px;padding:7px 3px;font-size:12px;font-weight:800;letter-spacing:.14em;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+/* 正解すると城から飛ぶ光・魔法の弾 */
+.magicbolt{position:absolute;z-index:14;width:27px;height:27px;border-radius:50%;pointer-events:none;
+background:radial-gradient(circle at 38% 34%,#fff 0 22%,#ffe98a 38%,#ffb300 62%,#ff5f8f 100%);
+box-shadow:0 0 14px 5px rgba(255,210,80,.9),0 0 30px 10px rgba(255,95,143,.45);
+transform:translate(-50%,-50%)}
+.magicbolt::after{content:"✦";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+color:#fff;font-size:18px;line-height:1;text-shadow:0 0 6px #ffb300}
+.magictrail{position:absolute;z-index:13;width:9px;height:9px;border-radius:50%;pointer-events:none;
+background:#ffe98a;box-shadow:0 0 10px 3px rgba(255,210,80,.85);transform:translate(-50%,-50%);
+animation:trailfade .38s ease-out forwards}
+@keyframes trailfade{to{transform:translate(-50%,-50%) scale(.2);opacity:0}}
+.castfx{position:absolute;z-index:15;font-size:38px;pointer-events:none;transform:translate(-50%,-50%);
+animation:boom .38s ease-out forwards}
+.specialwave{position:absolute;z-index:12;width:90px;height:90px;border-radius:50%;pointer-events:none;
+border:7px solid rgba(255,210,80,.95);box-shadow:0 0 34px 12px rgba(255,95,143,.55),inset 0 0 30px rgba(255,233,138,.8);
+transform:translate(-50%,-50%) scale(.35);animation:specialwave .72s ease-out forwards}
+@keyframes specialwave{to{transform:translate(-50%,-50%) scale(9);opacity:0}}
+#castle.shake{animation:cshake .45s}
+@keyframes cshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px) rotate(-2deg)}60%{transform:translateX(5px)}}
+#field.flash::after{content:"";position:absolute;inset:0;background:rgba(255,60,60,.35);z-index:8;pointer-events:none}
+/* モンスターに付くのはレベル・難易度のバッジだけ（問題は下の問題バーに出す）。
+   幅はレベル・ボスHPのバッジが中央に収まる分だけ取る */
+.enemy{position:absolute;z-index:4;width:164px;margin-left:-82px;text-align:center;will-change:transform}
+.enemy .lvtag{display:inline-block;white-space:nowrap;background:#fff;border:3px solid #174a86;border-radius:999px;
+padding:2px 12px;font-weight:800;font-size:14px;line-height:1.35;color:#174a86;position:relative;
+box-shadow:0 3px 0 rgba(23,74,134,.35)}
+.enemy .lvtag.lv-beginner{border-color:#2e9e4f;background:#e9f9ee;color:#1e7a34}
+.enemy .lvtag.lv-intermediate{border-color:#e07b00;background:#fff3e0;color:#9a5200}
+.enemy .lvtag.lv-advanced{border-color:#c62b5c;background:#ffe9f1;color:#a31645}
+.enemy .lvtag.lv-choice{border-color:#0e8a9e;background:#e2f7fa;color:#076b7a}
+.enemy .mon{width:74px;height:74px;margin:4px auto 0;animation:bob .55s ease-in-out infinite alternate;
+filter:drop-shadow(0 5px 4px rgba(0,60,30,.3))}
+@keyframes bob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-7px) rotate(2deg)}}
+/* 城に一番近く、正解したときに魔法攻撃の標的になるモンスターの目印（輪だけ。問題は付けない） */
+.enemy.target .lvtag{border-color:var(--pink);background:#fff0f5;color:#a31645;box-shadow:0 0 0 4px rgba(255,95,143,.55),0 3px 0 rgba(23,74,134,.35)}
+.enemy.target .mon{filter:drop-shadow(0 0 12px rgba(255,95,143,.95))}
+.enemy.frozen .mon{animation:none;filter:saturate(.3) brightness(1.25) drop-shadow(0 0 10px #9fdcff)}
+.enemy.boss{width:350px;margin-left:-175px;z-index:9}
+.enemy.boss::before{content:"";position:absolute;left:50%;bottom:-6px;width:300px;height:300px;
+transform:translateX(-50%);border-radius:50%;pointer-events:none;z-index:0;
+background:radial-gradient(circle,rgba(122,31,162,.42) 0%,rgba(255,179,0,.28) 46%,transparent 70%);
+animation:bosspulse .9s ease-in-out infinite alternate}
+@keyframes bosspulse{from{transform:translateX(-50%) scale(.92);opacity:.75}to{transform:translateX(-50%) scale(1.06);opacity:1}}
+.enemy.boss .mon{position:relative;z-index:1;width:clamp(175px,34vh,252px);height:clamp(175px,34vh,252px);
+margin:2px auto 0;filter:drop-shadow(0 12px 10px rgba(74,17,102,.5)) drop-shadow(0 0 18px rgba(122,31,162,.65))}
+.enemy.boss .lvtag{position:relative;z-index:2;font-size:17px;border:4px solid #7a1fa2;color:#7a1fa2;
+background:linear-gradient(180deg,#fff,#f3e2ff);padding:5px 18px 7px;border-radius:18px;letter-spacing:.06em}
+/* 防衛ラインに近い警告の赤。ただし魔法攻撃の標的のピンクの輪は残す */
+.enemy.near .lvtag{border-color:#e23b3b;background:#ffe9e9;color:#b02a2a}
+.enemy.target.near .lvtag{box-shadow:0 0 0 4px rgba(255,95,143,.65),0 3px 0 rgba(23,74,134,.35)}
+.pop{position:absolute;z-index:9;font-weight:800;font-size:24px;color:#c62b5c;text-shadow:0 2px 0 #fff;
+pointer-events:none;animation:popfly .9s ease-out forwards;transform:translateX(-50%)}
+@keyframes popfly{to{transform:translate(-50%,-64px) scale(1.25);opacity:0}}
+.boom{position:absolute;z-index:8;pointer-events:none;font-size:44px;transform:translate(-50%,-50%);
+animation:boom .45s ease-out forwards}
+@keyframes boom{from{transform:translate(-50%,-50%) scale(.4);opacity:1}to{transform:translate(-50%,-50%) scale(1.7);opacity:0}}
+#banner{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:13;background:rgba(23,74,134,.92);
+color:#fff;font-weight:800;border-radius:18px;padding:6px 20px;font-size:clamp(15px,3vw,20px);
+max-width:94%;text-align:center;line-height:1.35;
+box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.controls{display:flex;gap:8px;margin-top:8px;align-items:stretch}
+#skipbtn{flex:none;min-width:100px;border-radius:16px;font-weight:800;font-size:16px;line-height:1.2;padding:8px 6px;
+background:#fff;color:#a31645;box-shadow:0 4px 0 #f3b8c9;border:3px solid #ffd3e2}
+#skipbtn small{display:block;font-size:12px;color:var(--mut)}
+#skipbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #f3b8c9}
+#typebox{flex:1;min-width:0;font-family:inherit;font-size:clamp(24px,5vw,34px);font-weight:800;text-align:center;
+border:4px solid var(--blue);border-radius:16px;padding:8px 10px;color:#174a86;background:#fff;outline:none;
+letter-spacing:.06em;text-transform:lowercase}
+/* 答えが長いときは入力欄の文字も少し小さくして、打った文字が見渡せるようにする */
+#typebox.longans{font-size:clamp(20px,3.4vw,27px);letter-spacing:.03em}
+#typebox:focus{border-color:var(--pink);box-shadow:0 0 0 4px rgba(255,95,143,.3)}
+#typebox.wrong{animation:cshake .35s;border-color:#e23b3b;background:#ffe9e9}
+/* ヒントボタンはアイコン寄りの小さいボタンにして、入力欄の幅を優先する */
+.subbtn{flex:none;min-width:60px;border-radius:16px;background:#fff;font-weight:800;font-size:12.5px;line-height:1.15;color:#174a86;
+box-shadow:0 4px 0 #b9d4ec;padding:6px 4px}
+.subbtn .hinticon{display:block;font-size:21px;line-height:1.15}
+.hud,.controls{flex:none}
+#specialbtn{flex:none;min-width:104px;border-radius:16px;background:#efe6ff;color:#5b2a86;font-weight:800;
+font-size:16px;line-height:1.15;padding:6px 8px;border:3px solid #c9a7f2;box-shadow:0 4px 0 #b18ae0}
+#specialbtn small{display:block;font-size:11.5px;color:#7a5aa0;margin-top:2px}
+#specialbtn .specialbar{display:block;height:10px;border-radius:999px;background:#fff;
+border:2px solid #c9a7f2;overflow:hidden;margin-top:4px}
+#specialbtn #special-fill{display:block;height:100%;width:0%;border-radius:999px;
+background:linear-gradient(90deg,#ffb300,#ff5f8f);transition:width .25s ease}
+#specialbtn:disabled{opacity:.78;cursor:default}
+#specialbtn.ready{background:linear-gradient(180deg,#fff3c9,#ffd3e2);border-color:#ffb300;color:#a31645;
+box-shadow:0 4px 0 #d98e00,0 0 18px rgba(255,179,0,.75);animation:specialpulse .7s ease-in-out infinite alternate}
+#specialbtn.ready small{color:#a31645}
+@keyframes specialpulse{from{transform:scale(1)}to{transform:scale(1.045)}}
+/* 入力欄のすぐ上の問題表示（モンスターとは切り離した1問） */
+#questionbar{flex:none;margin-top:8px;background:#fff;border:4px solid var(--pink);border-radius:18px;
+padding:7px 16px 9px;text-align:center;box-shadow:0 6px 18px rgba(198,43,92,.25)}
+#questionbar.waiting{border-color:#b9d4ec;box-shadow:0 4px 12px rgba(23,74,134,.15)}
+#q-tag{display:block;font-size:13px;font-weight:800;letter-spacing:.12em;color:#c62b5c;line-height:1.2}
+#questionbar.waiting #q-tag{color:var(--mut)}
+#q-main{display:block;font-size:clamp(24px,4.6vw,36px);font-weight:800;line-height:1.3;color:#174a86;
+overflow-wrap:break-word;padding-bottom:5px}
+/* 空らんは下線1本だけ（文字の下線＋枠線の二重線にしない） */
+#q-main .blank{display:inline-block;width:3.4em;max-width:40vw;height:.92em;margin:0 .1em;
+border-bottom:5px solid var(--pink);vertical-align:baseline}
+/* 問題バーの補足表示（必要なときだけ） */
+#q-sub{display:block;width:fit-content;max-width:100%;margin:7px auto 2px;font-size:17px;font-weight:800;
+color:#7a1fa2;line-height:1.3;background:#fff;border:3px solid #d9b8f2;border-radius:999px;padding:4px 18px}
+#q-sub:empty{display:none}
+#q-sub .hearts{font-size:21px;letter-spacing:4px;vertical-align:-2px}
+/* 常時ヒント＋答えの文字数分のマス（打つと左から埋まる）。
+   答えが長いときはヒントを上の行に回して、マスに問題バーの全幅を使わせる。
+   マスは単語のまとまりごとに折り返し、1マスの幅（--cellw）に下限を付けて
+   狭くなりすぎないようにする（--per-row は1行あたりの目安のマス数） */
+#q-answer{display:flex;align-items:center;justify-content:center;gap:6px 12px;flex-wrap:wrap;margin-top:5px}
+#q-hint{flex:none;font-size:14px;font-weight:800;color:#8a5a00;background:rgba(255,255,255,.85);
+border:2px dashed #ffb300;border-radius:999px;padding:2px 11px;line-height:1.35;max-width:100%;overflow-wrap:anywhere}
+#q-answer.long{gap:5px 10px}
+#q-answer.long #q-hint{font-size:13px}
+#q-answer.long #q-cells{flex:1 1 100%;order:2}
+#q-answer.long #q-msg{flex:1 1 100%;order:3}
+#q-cells{--per-row:4;--cellw:clamp(25px,calc((100vw - 70px)/var(--per-row) - 5px),42px);
+flex:0 1 auto;min-width:0;max-width:100%;display:flex;flex-wrap:wrap;gap:6px 14px;
+justify-content:center;align-items:center}
+.cellword{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:5px;flex:none;max-width:100%}
+.cell{flex:none;width:var(--cellw);height:calc(var(--cellw)*1.15);display:flex;align-items:center;justify-content:center;
+font-size:calc(var(--cellw)*.62);font-weight:800;line-height:1;color:#174a86;background:#f2f9ff;
+border:3px solid #b9d4ec;border-radius:10px;text-transform:lowercase}
+.cell.filled{background:var(--blue);border-color:#174a86;color:#fff}
+/* そのマスに入るべき文字と違うときは赤くする */
+.cell.filled.wrong{
+background:#e23b3b;border-color:#a31616;color:#fff}
+.cell.next{border-color:var(--pink);background:#fff0f5;box-shadow:0 0 0 3px rgba(255,95,143,.35)}
+.cell.placeholder{border-style:dashed;color:#b9d4ec;background:rgba(255,255,255,.6)}
+.cell.punct{width:calc(var(--cellw)*.42);background:transparent;border-color:transparent;color:#174a86}
+#q-cells.many .cell{border-width:2px;border-radius:8px}
+#q-main .q-jp{display:block;font-size:.6em;color:#c62b5c;line-height:1.35}
+#q-main .blank.many{width:1.7em;max-width:12vw}
+/* フィールドが縦に狭いとき（選択問題・キーボード表示など）はモンスターを少し小さくして、
+   レベルバッジ＋顔まで全部フィールド内に収まるようにする */
+@container (max-height:430px){
+ .enemy .mon{width:56px;height:56px}
+ .enemy .lvtag{font-size:12.5px;padding:1px 9px}
+ .enemy.boss .mon{width:158px;height:158px}
+ .enemy.boss .lvtag{font-size:15px}
+ #castle{width:76px}
+}
+@container (max-height:300px){
+ .enemy .mon{width:44px;height:44px}
+ .enemy.boss .mon{width:118px;height:118px}
+ .enemy.boss .lvtag{font-size:14px;padding:3px 12px 4px}
+}
+/* 選択問題の4択 */
+#q-choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;text-align:left}
+#q-choices button{display:flex;align-items:center;gap:10px;min-height:56px;border-radius:14px;
+background:#e8f3ff;color:#174a86;font-size:clamp(16px,2.6vw,21px);font-weight:800;line-height:1.3;
+padding:8px 14px;border:3px solid #b9d4ec;box-shadow:0 4px 0 #b9d4ec;text-align:left;overflow-wrap:anywhere}
+#q-choices button:active{transform:translateY(3px);box-shadow:0 1px 0 #b9d4ec}
+#q-choices button .letter{flex:none;width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;
+display:flex;align-items:center;justify-content:center;font-size:19px}
+#q-choices button .key{flex:none;margin-left:auto;font-size:12px;color:var(--mut);font-weight:800}
+#q-choices button.wrong{background:#ffe9e9;border-color:#f3b8b8;color:#b02a2a;box-shadow:none;opacity:.75}
+#q-choices button.wrong .letter{background:#e23b3b}
+#q-choices button:disabled{cursor:default}
+@media (max-width:640px){#q-choices{grid-template-columns:1fr}#q-choices button{min-height:50px}}
+
+#q-msg{font-size:15px;font-weight:800;color:#d92b2b;line-height:1.35}
+#q-msg:empty{display:none}
+/* ソフトウェアキーボード表示などで縦が狭いとき：問題と入力欄を優先して残す */
+@media (max-height:600px){
+ #field{min-height:70px;margin-top:5px}
+ .chip{min-height:32px;padding:2px 8px}.chip .val{font-size:15px}.iconbtn{min-height:32px}
+ #questionbar{margin-top:5px;padding:4px 12px 5px;border-width:3px;border-radius:14px}
+ #q-tag{font-size:11px}
+ #q-main{font-size:clamp(20px,4vw,27px)}
+ #q-sub{font-size:13px}
+ #q-answer{margin-top:3px;gap:4px 8px}
+ #q-hint{font-size:12.5px;padding:1px 9px}
+ #q-answer.long #q-hint{font-size:12px}
+ #q-cells{--cellw:clamp(22px,calc((100vw - 70px)/var(--per-row) - 5px),34px);gap:4px 10px}
+ .cellword{gap:4px}
+ #q-choices{gap:6px;margin-top:5px}#q-choices button{min-height:44px;font-size:16px;padding:5px 10px}
+ .cell{border-width:2px;border-radius:8px}
+ #q-msg{font-size:13px}
+ .controls{margin-top:5px}
+ #typebox{font-size:23px;padding:4px 8px}
+ #typebox.longans{font-size:20px}
+ #skipbtn{font-size:13px;padding:4px}
+ .subbtn{font-size:11px;padding:3px 2px}
+ .subbtn .hinticon{font-size:16px}
+}
+.overlay{position:absolute;inset:0;z-index:20;background:rgba(23,48,86,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.overlay .box{background:#fff;border-radius:22px;padding:24px;text-align:center;max-width:420px;width:100%;
+box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.overlay h2{margin:0 0 14px;font-size:30px;color:#174a86}
+.overlay button{display:block;width:100%;min-height:56px;border-radius:14px;font-size:19px;font-weight:800;margin-top:10px}
+.btn-main{background:linear-gradient(180deg,#ff7ba6,#ff4f86);color:#fff;box-shadow:0 4px 0 #c62b5c}
+.btn-sub{background:#e8f3ff;color:#174a86;box-shadow:0 4px 0 #b9d4ec}
+/* ---------- result ---------- */
+.result{text-align:center}
+.result .bigscore{font-size:clamp(56px,14vw,96px);font-weight:800;color:#c62b5c;line-height:1;
+text-shadow:0 4px 0 #ffd3e2}
+.result .rank{font-size:clamp(30px,7vw,46px);font-weight:800;color:#d98e00}
+.result .meta{font-weight:700;color:#2c5a8a;font-size:17px;line-height:1.8}
+.namein{font-family:inherit;font-size:22px;font-weight:800;text-align:center;border:3px solid var(--blue);
+border-radius:14px;padding:10px;width:min(320px,90%);color:#174a86;outline:none}
+.review{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;text-align:left;margin-top:8px}
+.review div{background:#fff7e6;border:2px solid #ffe1a8;border-radius:12px;padding:8px 12px;font-size:15px}
+.review b{color:#c62b5c;font-size:18px}
+.rowbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.rowbtns button{flex:1 1 180px;min-height:58px;border-radius:16px;font-size:19px;font-weight:800}
+@media (max-width:640px){
+ .enemy{width:148px;margin-left:-74px}.enemy .mon{width:60px;height:60px}.enemy .lvtag{font-size:12.5px;padding:1px 9px}
+ .enemy.boss{width:270px;margin-left:-135px}.enemy.boss::before{width:230px;height:230px}
+ .enemy.boss .mon{width:clamp(145px,32vh,195px);height:clamp(145px,32vh,195px)}
+ .enemy.boss .lvtag{font-size:13.5px;padding:4px 12px 5px}
+ #castle{width:72px}
+ .controls{gap:6px}
+ #skipbtn{min-width:64px;font-size:12.5px;padding:6px 2px}
+ #skipbtn small{display:none}
+ .subbtn{min-width:48px;font-size:11px;padding:5px 2px}
+ .subbtn .hinticon{font-size:18px}
+ #typebox{font-size:22px;padding:8px 6px}
+ #typebox.longans{font-size:19px}
+ .chip{padding:3px 7px}.chip .lab{font-size:10px}
+ #specialbtn{min-width:82px;font-size:13.5px;padding:5px 5px}
+ #specialbtn small{font-size:10.5px}
+ #defenseline span{font-size:11px}
+ #questionbar{padding:7px 10px 9px}
+ #q-hint{font-size:13px}
+ #q-answer.long #q-hint{font-size:12.5px}
+ #q-cells{--cellw:clamp(23px,calc((100vw - 46px)/var(--per-row) - 4px),38px);gap:5px 10px}
+ .cellword{gap:4px}
+ .chip{padding:3px 8px}.chip .val{font-size:16px}
+ .wordlist .cols{grid-template-columns:1fr}
+}
+/* スマホでキーボードが出て縦も狭いときは、マスをさらに少しだけ小さくして
+   問題・入力欄・ボタンが画面内に収まるようにする（下限は保つ） */
+@media (max-width:640px) and (max-height:600px){
+ #q-cells{--cellw:clamp(21px,calc((100vw - 46px)/var(--per-row) - 4px),30px);gap:4px 9px}
+ #q-main{font-size:clamp(19px,5.4vw,24px)}
+}
+.edrow{display:flex;gap:6px;margin-bottom:6px;align-items:stretch;flex-wrap:wrap}
+.edrow input{font-family:inherit;font-size:15px;font-weight:700;border:2px solid #cfe0f2;border-radius:10px;padding:8px;color:#174a86;min-height:44px;min-width:0}
+.edrow .en{flex:1 1 130px}.edrow .jp{flex:1 1 150px}.edrow .sent{flex:3 1 260px}.edrow .ans{flex:0 1 130px}
+.edrow .del{min-width:44px;min-height:44px;border-radius:10px;background:#ffe3e3;color:#b02a2a;font-weight:800;font-size:16px}
+.panel h3{color:#174a86;margin:18px 0 6px;font-size:17px}
+.panel h4{color:#2c5a8a;margin:14px 0 6px;font-size:15px}
+.panel hr{border:none;border-top:3px dashed #cfe6f7;margin:22px 0 4px}
+.addedbox{background:#f7efff;border:3px solid #d9b8f2;border-radius:16px;padding:12px 14px;margin-top:10px}
+.addedbox h3{margin-top:2px;color:#7a1fa2}
+/* 道案内表現の編集一覧 */
+.dirsummary{background:#e8f3ff;border:3px solid #9fd0ff;border-radius:14px;padding:10px 14px;font-weight:700;color:#174a86;margin-top:10px;line-height:1.6}
+.dircard{background:#fbfdff;border:2px solid #cfe0f2;border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.dirhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.dirhead b{color:#174a86;font-size:16px}
+.dirhead label{font-weight:800;color:#2c5a8a;font-size:14px;display:flex;gap:6px;align-items:center}
+.dirhead select,.dircard select{font-family:inherit;font-size:15px;font-weight:700;border:2px solid #cfe0f2;border-radius:10px;padding:8px;color:#174a86;min-height:44px;background:#fff}
+.dirhead .del{margin-left:auto;min-width:44px;min-height:44px;border-radius:10px;background:#ffe3e3;color:#b02a2a;font-weight:800;font-size:16px}
+.dirfield{display:block;font-weight:800;color:#2c5a8a;font-size:13px;margin-bottom:6px}
+.dirfield input{display:block;width:100%;margin-top:3px;font-family:inherit;font-size:15px;font-weight:700;border:2px solid #cfe0f2;border-radius:10px;padding:8px;color:#174a86;min-height:44px}
+.diropts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dirpreview{font-weight:700;color:#1e7a34;background:#eef9f0;border-radius:10px;padding:7px 10px;font-size:14px;line-height:1.5}
+@media (max-width:640px){.diropts{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.cloud,.enemy .mon,.enemy.boss::before,#specialbtn.ready,.specialwave{animation:none}}
+</style>
+</head>
+<body>
+
+<!-- ===== setup ===== -->
+<div class="wrap" id="setup">
+  <div class="hero">
+    <h1>英語タイピング<span class="accent">防衛</span>ゲーム</h1>
+    <p>問題に正解して城から魔法攻撃！モンスターを倒して城を守ろう！</p>
+  </div>
+
+  <div class="panel" id="studentpanel">
+    <h2>今日の設定</h2>
+    <div class="selinfo" id="todayinfo" style="font-size:19px"></div>
+    <button class="startbtn" id="startbtn">▶ ゲームスタート！</button>
+    <div style="margin-top:16px">
+      <div style="font-weight:800;color:#174a86;margin-bottom:6px">先生から配布コードをもらったら、ここに貼ってね</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="codein" type="text" placeholder="配布コードを貼る" autocomplete="off"
+          style="flex:1;min-width:200px;font-family:inherit;font-size:16px;font-weight:700;border:3px solid #2b7de0;border-radius:12px;padding:10px;color:#174a86">
+        <button id="applycode" style="min-height:52px;padding:8px 22px;border-radius:12px;background:#2b7de0;color:#fff;font-weight:800;font-size:17px">反映する</button>
+      </div>
+      <div id="codemsg" style="font-weight:800;margin-top:6px;min-height:24px"></div>
+    </div>
+    <details class="wordlist"><summary id="wordlistsummary">この単元の単語・重要表現リストを見る</summary>
+      <div class="cols" id="wordcols"></div></details>
+    <div style="text-align:right;margin-top:10px">
+      <button id="teacherbtn" style="min-height:40px;padding:6px 14px;border-radius:10px;background:#eef3f9;color:#7d8ea3;font-weight:800;font-size:13px">先生用</button>
+    </div>
+  </div>
+
+  <div class="panel hidden" id="teachergate">
+    <h2>先生用画面</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input id="teachercodein" type="password" placeholder="先生用コード" autocomplete="off"
+        style="flex:1;min-width:200px;font-family:inherit;font-size:18px;font-weight:700;border:3px solid #2b7de0;border-radius:12px;padding:10px;color:#174a86">
+      <button id="openteacher" style="min-height:52px;padding:8px 22px;border-radius:12px;background:#174a86;color:#fff;font-weight:800;font-size:17px">開く</button>
+      <button id="cancelteacher" style="min-height:52px;padding:8px 18px;border-radius:12px;background:#e8f3ff;color:#174a86;font-weight:800;font-size:17px">やめる</button>
+    </div>
+    <div id="teachergatemsg" style="font-weight:800;color:#d92b2b;margin-top:6px;min-height:24px"></div>
+  </div>
+
+  <div id="teacherpanel" class="hidden">
+  <div class="panel" style="border-color:#174a86">
+    <h2>👩‍🏫 先生画面</h2>
+    <div class="howto">今日の設定を決めて「配布コードを作る」を押すと、生徒が開始画面に貼って反映できるコードができます。問題の編集内容もコードに含まれます。</div>
+    <div class="rowbtns">
+      <button class="btn-sub" id="closeteacher">生徒画面にもどる</button>
+    </div>
+  </div>
+  <div class="panel">
+    <h2><span class="step">STEP 1</span>学年・単元を選ぶ（道案内は中1タブの中にあります）</h2>
+    <div class="seg" id="grades"></div>
+    <div class="units" id="units"></div>
+    <div class="selinfo" id="selinfo"></div>
+    <div class="selinfo" id="setinfo"></div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="step">STEP 2</span>時間と速さを選ぶ</h2>
+    <div class="seg" id="modes"></div>
+    <div style="height:10px"></div>
+    <div class="seg" id="speeds"></div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="step">STEP 3</span>問題を追加・編集する</h2>
+    <div class="howto" id="editorinfo"></div>
+    <div id="editmsg" style="font-weight:800;margin-top:8px;min-height:24px"></div>
+
+    <div id="directionseditor" class="hidden">
+      <div class="dirsummary" id="dirsummary"></div>
+      <div class="howto" style="margin-top:8px">下の一覧が、実際に出題される道案内表現の問題です。ジャンル・問題文（日本語訳）・英文・選択肢・正解を確認して、そのまま書き換えられます。変更は自動でこの端末に保存され、ゲームの出題と配布コードにも反映されます。<br>
+      ・<b>選択問題</b>：英文の空らんは <b>___</b>。英文を空にすると、日本語訳に合う英文を選ぶ問題になります。正解はA〜Dから選んでください。<br>
+      ・<b>タイピング穴埋め</b>：英文に空らん <b>___</b> を入れ、正解に空らんへ入る英語を書いてください（2語以上でもOK）。</div>
+      <div id="directionslist"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="clearbtn" id="adddirchoice" style="background:#e3f4e5;color:#1e7a34">＋ 選択問題を追加</button>
+        <button class="clearbtn" id="adddirtyping" style="background:#e3f4e5;color:#1e7a34">＋ タイピング穴埋めを追加</button>
+      </div>
+      <button class="clearbtn" id="resetdirections">道案内表現を初期の50問にもどす</button>
+    </div>
+
+    <div id="normaleditor">
+    <h3>出題のしかた</h3>
+    <div class="seg" id="onlyseg">
+      <button data-only="0">単元の問題＋追加問題<small>いつもの問題に、追加した問題も混ざります</small></button>
+      <button data-only="1">追加した問題だけ<small>単元の問題は出ません。追加問題だけで取り組めます</small></button>
+    </div>
+    <div class="selinfo" id="onlyinfo"></div>
+
+    <div class="addedbox">
+      <h3>✏️ 先生が追加する問題</h3>
+      <div class="howto">ここに入れた問題が「追加問題」です。単語だけでも、重要表現だけでもOK（問題はモンスターとは別に1問ずつ出題されます。重要表現がないときは単語で出題します）。空の行は出題されません。</div>
+      <h4>追加の英単語（日本語の意味 → 英単語）</h4>
+      <div id="addedwordeditor"></div>
+      <button class="clearbtn" id="addaddedword" style="background:#e3f4e5;color:#1e7a34">＋ 追加の単語を増やす</button>
+      <h4>追加の重要表現（空らん英文・答え・日本語訳）</h4>
+      <div id="addedexpreditor"></div>
+      <button class="clearbtn" id="addaddedexpr" style="background:#e3f4e5;color:#1e7a34">＋ 追加の重要表現を増やす</button>
+    </div>
+
+    <hr>
+    <h3>単元の問題の確認・編集</h3>
+    <h4>英単語（日本語の意味 → 英単語）</h4>
+    <div id="wordeditor"></div>
+    <button class="clearbtn" id="addword" style="background:#e3f4e5;color:#1e7a34">＋ 単語を追加</button>
+    <h4>重要表現（空らん英文・答え・日本語訳）</h4>
+    <div id="expreditor"></div>
+    <button class="clearbtn" id="addexpr" style="background:#e3f4e5;color:#1e7a34">＋ 重要表現を追加</button>
+    <button class="clearbtn" id="resetbank">この単元を初期の問題にもどす（追加問題は消えません）</button>
+    </div><!-- /normaleditor -->
+  </div>
+
+  <div class="panel">
+    <h2><span class="step">STEP 4</span>配布する</h2>
+    <div class="rowbtns" style="margin-top:0">
+      <button class="btn-main" id="makecode">配布コードを作る</button>
+      <button class="btn-sub" id="applydevice">この端末の生徒画面に反映</button>
+      <button class="btn-sub" id="teacherstart">この設定で試しにあそぶ</button>
+    </div>
+    <textarea id="codeout" readonly rows="4" placeholder="ここに配布コードが表示されます"
+      style="width:100%;margin-top:12px;font-family:monospace;font-size:13px;border:3px solid #b9d4ec;border-radius:12px;padding:10px;color:#174a86"></textarea>
+    <div class="rowbtns">
+      <button class="btn-sub" id="copycode">コードをコピー</button>
+    </div>
+    <div id="distmsg" style="font-weight:800;margin-top:6px;min-height:24px"></div>
+    <h3 style="color:#174a86;margin:18px 0 6px">先生用コードの変更</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input id="newteachercode" type="text" placeholder="新しい先生用コード（4文字以上）" autocomplete="off"
+        style="flex:1;min-width:220px;font-family:inherit;font-size:16px;font-weight:700;border:3px solid #b9d4ec;border-radius:12px;padding:10px;color:#174a86">
+      <button id="changeteachercode" style="min-height:52px;padding:8px 20px;border-radius:12px;background:#174a86;color:#fff;font-weight:800;font-size:16px">変更する</button>
+    </div>
+    <div class="howto">変更すると、初期コードでは開けなくなります。新しいコードは忘れないよう控えてください。</div>
+  </div>
+  </div><!-- /teacherpanel -->
+
+  <div class="panel howto">
+    <h2>あそび方</h2>
+    問題はモンスターとは別に、<b>下の問題バー</b>に1問ずつ出るよ。城に近いモンスターが変わっても、<b>問題は変わらない</b>から、落ち着いて1問に集中しよう。モンスターの頭には<b>レベル（Lv.）のバッジだけ</b>が付いているよ。<br>
+    ・問題に<b>正解すると、城から光の魔法が飛んで、その時点で城に一番近いモンスターを攻撃</b>するよ（ピンクの輪が付いているモンスターだよ）。ふつうのモンスターは<b>魔法攻撃1回</b>で倒せるよ。Enterキーは押さなくてOK。<br>
+    ・<b>ボス</b>には、魔法攻撃<b>2回</b>で倒せるボスと<b>3回</b>で倒せるボスがいるよ。残りHPはボスのバッジの<b>ハートと「あと○回」</b>で分かるよ。<br>
+    ・<b>間違い・スキップでは攻撃しない</b>よ。間違えたら同じ問題にもう一度挑戦、スキップを押すと次の問題へ進むよ。<br>
+    ・<b>スコア（倒した数）が増えるほど難易度Lv.が少しずつ上がる</b>よ。モンスターが少し速くなって出てくる間隔も短くなり、問題も選択・初級中心から中級・上級が増えていくよ。後半は3回必要なボスも出やすくなるよ。今の難易度は上の<b>「難易度 Lv.」</b>で分かるよ。<br>
+    ・正解とコンボで<b>必殺技ゲージ</b>がたまるよ。満タンになったら<b>「✨ 必殺技」ボタンかスペースキー</b>で発動！城に近いモンスターを<b>最大3体まとめて倒し</b>、残りは押し返して、ボスには<b>2回分のダメージ</b>を与えるよ。<b>必殺技で倒したモンスターもスコア（倒した数）に入る</b>よ。<br>
+    ・モンスターは問題とは関係なく進んでくるよ。赤い<b>防衛ライン</b>を超えたら<b>ライフが1減って</b>、そのモンスターは消えるよ。ライフは<b>5個</b>。なくなったらゲーム終了だよ。<br>
+    ・タイムオーバーまでライフが残ったら、<b>倒したモンスターの数がスコア</b>になるよ。コンボは連続正解の数で、スコアには足されないよ。<br>
+    ・<b>道案内表現</b>では、<b>選択問題</b>はA〜Dをタップ（キーボードの1〜4キーでもOK）、<b>タイピング穴埋め</b>は空らんの英語をタイプしよう。単語と単語の間のスペースや「'」は打たなくてOKだよ。<br>
+    ・問題の下に<b>ヒント（最初の文字）</b>と<b>答えの文字数分のマス</b>が出るよ。タイプするとマスが左から埋まって、間違えた文字は赤くなるよ。もっと知りたいときは入力欄の横の「💡ヒント」ボタンだよ。答えが長いときは、マスが単語ごとに2行に分かれて大きく表示されるよ。
+  </div>
+
+  <div class="panel">
+    <h2>この端末の記録</h2>
+    <div class="howto">スコアは倒したモンスターの数です。記録は新しい方式（撃破数）のものだけ表示しています。</div>
+    <div class="recgrid" id="records"></div>
+    <button class="clearbtn" id="clearrec">記録を全て消す</button>
+  </div>
+</div>
+
+<!-- ===== game ===== -->
+<div id="game" class="hidden">
+  <div class="hud">
+    <div class="chip score"><span><span class="lab">スコア（倒した数）</span><span class="val" id="h-score">0体</span></span></div>
+    <div class="chip combo" id="chip-combo"><span><span class="lab">コンボ（連続正解）</span><span class="val" id="h-combo">0</span></span></div>
+    <div class="chip diff" id="chip-diff"><span><span class="lab" id="h-difflab">難易度・あと4体</span><span class="val" id="h-wave">Lv.1</span></span></div>
+    <div class="chip"><span><span class="lab">ライフ</span><span class="val" id="h-life">❤❤❤❤❤</span></span></div>
+    <div class="chip time" id="chip-time"><span><span class="lab" id="h-timelab">のこり時間</span><span class="val" id="h-time">2:00</span></span></div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="soundbtn" aria-label="効果音オンオフ">🔊</button>
+    <button class="iconbtn" id="pausebtn" aria-label="一時停止">⏸</button>
+  </div>
+
+  <div id="field">
+    <div class="cloud" style="width:110px;height:30px;top:6%;left:62%;animation-duration:55s"></div>
+    <div class="cloud" style="width:80px;height:22px;top:16%;left:82%;animation-duration:75s"></div>
+    <div class="cloud" style="width:64px;height:18px;top:3%;left:34%;animation-duration:90s"></div>
+    <div id="defenseline" aria-hidden="true"><span>防衛ライン</span></div>
+    <div id="castle"></div>
+    <div id="banner" class="hidden"></div>
+    <div class="overlay hidden" id="pauseov">
+      <div class="box"><h2>一時停止中</h2>
+        <button class="btn-main" id="resumebtn">▶ つづける</button>
+        <button class="btn-sub" id="restartbtn">↻ 最初からやり直す</button>
+        <button class="btn-sub" id="quitbtn">設定画面にもどる</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="questionbar" class="waiting">
+    <span id="q-tag">問題</span>
+    <span id="q-main" aria-live="polite">準備して！</span>
+    <span id="q-sub"></span>
+    <div id="q-answer">
+      <span id="q-hint">💡 ヒント：問題が出たら表示されるよ</span>
+      <div id="q-cells" aria-hidden="true"></div>
+      <span id="q-msg" role="status"></span>
+    </div>
+    <div id="q-choices" class="hidden"></div>
+  </div>
+  <div class="controls">
+    <button id="skipbtn" type="button">スキップ<small>攻撃なしで次へ</small></button>
+    <input id="typebox" type="text" autocomplete="off" autocapitalize="off" autocorrect="off"
+      spellcheck="false" placeholder="英単語をタイプ！" aria-label="英単語入力">
+    <button class="subbtn" id="hintbtn" aria-label="もっとヒントを見る" title="もっとヒント"><span class="hinticon" aria-hidden="true">💡</span>ヒント</button>
+    <button id="specialbtn" type="button" disabled aria-label="必殺技（ゲージが満タンで使える）"><span id="special-label">✨ 必殺技</span><span class="specialbar" aria-hidden="true"><span id="special-fill"></span></span><small id="special-state">ゲージ 0%</small></button>
+  </div>
+</div>
+
+<!-- ===== result ===== -->
+<div class="wrap hidden" id="result">
+  <div class="panel result">
+    <h2 id="r-title" style="font-size:30px">結果発表！</h2>
+    <div><input class="namein" id="r-name" maxlength="12" placeholder="名前（任意）"></div>
+    <div style="font-weight:800;color:#2c5a8a;font-size:18px;margin-top:8px">倒したモンスター（スコア）</div>
+    <div class="bigscore" id="r-score">0体</div>
+    <div class="rank" id="r-rank"></div>
+    <div class="meta" id="r-meta"></div>
+    <div class="rowbtns">
+      <button class="btn-main" id="savebtn">記録を保存する</button>
+      <button class="btn-sub" id="againbtn">↻ もう一度あそぶ</button>
+      <button class="btn-sub" id="homebtn">設定画面にもどる</button>
+    </div>
+  </div>
+  <div class="panel" id="reviewpanel">
+    <h2>間違えた単語の復習</h2>
+    <div class="review" id="review"></div>
+  </div>
+  <div class="panel">
+    <h2>この端末の記録</h2>
+    <div class="recgrid" id="records2"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ===== 問題バンク（NEW HORIZON 令和7年度版の単元構成に合わせたオリジナル問題） =====
+   w: [英単語, 日本語の意味] / e: [空らん英文, 答え(小文字1語), 日本語訳] */
+var UNITS = {
+/* ---- 中1 ---- */
+"1-1":{t:"be動詞・自己紹介",w:[["student","学生"],["teacher","先生"],["friend","友達"],["school","学校"],["english","英語"],["japan","日本"],["music","音楽"],["soccer","サッカー"],["happy","うれしい"],["busy","忙しい"]],
+e:[["I ___ a student.","am","私は学生です。"],["You ___ my friend.","are","あなたは私の友達です。"],["She ___ happy today.","is","彼女は今日うれしいです。"],["I ___ from Japan.","am","私は日本出身です。"],["They ___ teachers.","are","彼らは先生です。"],["He ___ busy today.","is","彼は今日忙しいです。"]]},
+"1-2":{t:"this / that・身の回りのもの",w:[["book","本"],["pen","ペン"],["bag","かばん"],["desk","机"],["chair","いす"],["clock","時計"],["picture","写真・絵"],["computer","コンピュータ"],["window","窓"],["door","ドア"]],
+e:[["___ is my book.","this","これは私の本です。"],["That ___ a clock.","is","あれは時計です。"],["What is ___? (近くのものを指して)","this","これは何ですか。"],["Is ___ your bag? (遠くのものを指して)","that","あれはあなたのカばんですか。"],["This is ___ apple.","an","これはリンゴです。"],["That is ___ dog.","a","あれは犬です。"]]},
+"1-3":{t:"一般動詞・好きなもの",w:[["like","好きである"],["play","（スポーツを）する"],["watch","見る"],["read","読む"],["speak","話す"],["study","勉強する"],["cook","料理する"],["sing","歌う"],["dance","踊る"],["swim","泳ぐ"]],
+e:[["I ___ soccer every day.","play","私は毎日サッカーをします。"],["Do you ___ music?","like","あなたは音楽が好きですか。"],["She ___ books at home.","reads","彼女は家で本を読みます。"],["He ___ English well.","speaks","彼は英語を上手に話します。"],["We ___ TV at night.","watch","私たちは夜テレビを見ます。"],["They ___ songs together.","sing","彼らは一緒に歌を歌います。"]]},
+"1-4":{t:"疑問詞・時刻と曜日",w:[["morning","朝"],["afternoon","午後"],["evening","夕方"],["night","夜"],["today","今日"],["tomorrow","明日"],["yesterday","昨日"],["week","週"],["month","月"],["year","年"]],
+e:[["___ time is it?","what","何時ですか。"],["___ is your birthday?","when","あなたの誕生日はいつですか。"],["___ do you live?","where","あなたはどこに住んでいますか。"],["___ is that girl?","who","あの女の子は誰ですか。"],["___ many books do you have?","how","あなたは本を何冊持っていますか。"],["Why ___ you late?","are","なぜあなたは遅れたのですか。"]]},
+"1-5":{t:"can・できること",w:[["guitar","ギター"],["piano","ピアノ"],["tennis","テニス"],["baseball","野球"],["basketball","バスケットボール"],["jump","跳ぶ"],["run","走る"],["draw","描く"],["ride","乗る"],["drive","運転する"]],
+e:[["I ___ play tennis.","can","私はテニスができます。"],["She can ___ fast.","run","彼女は速く走れます。"],["Can you ___ the piano?","play","あなたはピアノを弾けますか。"],["He ___ swim very well.","can","彼はとても上手に泳げます。"],["We can ___ pictures.","draw","私たちは絵を描けます。"],["___ you speak English?","can","あなたは英語を話せますか。"]]},
+"1-6":{t:"現在進行形",w:[["now","今"],["rain","雨"],["snow","雪"],["park","公園"],["river","川"],["sea","海"],["mountain","山"],["animal","動物"],["bird","鳥"],["fish","魚"]],
+e:[["I am ___ a book now.","reading","私は今本を読んでいます。"],["She is ___ in the park.","running","彼女は公園を走っています。"],["They are ___ soccer.","playing","彼らはサッカーをしています。"],["Look! It is ___.","raining","見て！雨が降っています。"],["He is ___ to music.","listening","彼は音楽を聴いています。"],["We are ___ English now.","studying","私たちは今英語を勉強しています。"]]},
+"1-7":{t:"過去形（規則動詞）",w:[["visit","訪れる"],["help","手伝う"],["call","電話する"],["clean","掃除する"],["wash","洗う"],["finish","終える"],["start","始める"],["enjoy","楽しむ"],["practice","練習する"],["travel","旅行する"]],
+e:[["I ___ my friend yesterday.","visited","私は昨日友達を訪れました。"],["She ___ her room.","cleaned","彼女は部屋を掃除しました。"],["We ___ the game very much.","enjoyed","私たちは試合をとても楽しみました。"],["He ___ me yesterday.","helped","彼は昨日私を手伝ってくれました。"],["They ___ tennis last Sunday.","practiced","彼らは先週の日曜にテニスを練習しました。"],["I ___ my homework.","finished","私は宿題を終えました。"]]},
+"1-8":{t:"過去形（不規則動詞）",w:[["go","行く"],["come","来る"],["see","見る"],["eat","食べる"],["drink","飲む"],["buy","買う"],["make","作る"],["meet","会う"],["write","書く"],["get","手に入れる"]],
+e:[["I ___ to Kyoto last week.","went","私は先週京都へ行きました。"],["She ___ a cake yesterday.","made","彼女は昨日ケーキを作りました。"],["We ___ a movie last night.","saw","私たちは昨夜映画を見ました。"],["He ___ sushi for lunch.","ate","彼は昼食に寿司を食べました。"],["They ___ to my house.","came","彼らは私の家に来ました。"],["I ___ a new bag.","bought","私は新しいかばんを買いました。"]]},
+"1-9":{t:"there is・場所を表す言葉",w:[["station","駅"],["library","図書館"],["hospital","病院"],["store","店"],["restaurant","レストラン"],["bridge","橋"],["street","通り"],["town","町"],["city","市"],["village","村"]],
+e:[["There ___ a park near my house.","is","私の家の近くに公園があります。"],["There ___ many books in the library.","are","図書館にはたくさんの本があります。"],["___ there a station near here?","is","この近くに駅はありますか。"],["There is a picture ___ the wall.","on","壁に絵があります。"],["My house is ___ the station.","near","私の家は駅の近くにあります。"],["The bank is ___ the store and the park.","between","銀行は店と公園の間にあります。"]]},
+"1-10":{t:"形容詞・ものの様子",w:[["big","大きい"],["small","小さい"],["long","長い"],["short","短い"],["new","新しい"],["old","古い"],["young","若い"],["strong","強い"],["weak","弱い"],["kind","親切な"]],
+e:[["This bag is very ___.","big","このかばんはとても大きいです。"],["That dog is ___.","small","あの犬は小さいです。"],["Her hair is ___.","long","彼女の髪は長いです。"],["This is a ___ bike.","new","これは新しい自転車です。"],["He is a ___ man.","kind","彼は親切な人です。"],["The box is not ___.","strong","その箱は丈夫ではありません。"]]},
+/* ---- 中2 ---- */
+"2-1":{t:"未来・will / be going to",w:[["engineer","技術者"],["scientist","科学者"],["artist","芸術家"],["singer","歌手"],["player","選手"],["farmer","農家"],["nurse","看護師"],["pilot","パイロット"],["writer","作家"],["actor","俳優"]],
+e:[["I ___ visit Kyoto tomorrow.","will","私は明日京都を訪れるつもりです。"],["It will ___ sunny tomorrow.","be","明日は晴れるでしょう。"],["We ___ going to play soccer.","are","私たちはサッカーをする予定です。"],["He is going ___ study hard.","to","彼は一生懸命勉強する予定です。"],["___ you help me?","will","私を手伝ってくれますか。"],["She will ___ a nurse.","be","彼女は看護師になるでしょう。"]]},
+"2-2":{t:"接続詞 when / if / because",w:[["because","なぜなら"],["when","〜するとき"],["hope","望む"],["think","思う"],["know","知っている"],["believe","信じる"],["feel","感じる"],["before","〜の前に"],["after","〜の後で"],["soon","すぐに"]],
+e:[["I stayed home ___ I was sick.","because","病気だったので家にいました。"],["___ it rains, we will stay home.","if","もし雨が降ったら、家にいます。"],["Call me ___ you arrive.","when","着いたら電話してね。"],["I think ___ she is kind.","that","彼女は親切だと思います。"],["Wash your hands ___ lunch.","before","昼食の前に手を洗いなさい。"],["We played soccer ___ school.","after","放課後にサッカーをしました。"]]},
+"2-3":{t:"不定詞 to＋動詞",w:[["learn","学ぶ"],["teach","教える"],["try","試す"],["decide","決める"],["forget","忘れる"],["remember","覚えている"],["begin","始める"],["stop","止める"],["continue","続ける"],["prepare","準備する"]],
+e:[["I want ___ be a teacher.","to","私は先生になりたいです。"],["She went to the library ___ study.","to","彼女は勉強するために図書館へ行きました。"],["It is fun ___ play tennis.","to","テニスをすることは楽しいです。"],["He decided ___ join the club.","to","彼は部に入ることを決めました。"],["We have a lot of homework ___ do.","to","私たちにはやるべき宿題がたくさんあります。"],["I am happy ___ see you.","to","あなたに会えてうれしいです。"]]},
+"2-4":{t:"動名詞・must / have to",w:[["rule","規則"],["danger","危険"],["safe","安全な"],["careful","注意深い"],["quiet","静かな"],["early","早く"],["late","遅く"],["health","健康"],["exercise","運動"],["medicine","薬"]],
+e:[["You ___ be quiet here.","must","ここでは静かにしなければなりません。"],["I have ___ get up early.","to","私は早く起きなければなりません。"],["She enjoys ___ books.","reading","彼女は本を読むことを楽しみます。"],["He finished ___ his homework.","doing","彼は宿題をし終えました。"],["You must ___ careful.","be","注意しなければなりません。"],["We have to ___ now.","go","私たちは今行かなければなりません。"]]},
+"2-5":{t:"疑問詞＋to",w:[["choose","選ぶ"],["bring","持ってくる"],["carry","運ぶ"],["use","使う"],["show","見せる"],["tell","伝える"],["ask","尋ねる"],["answer","答える"],["explain","説明する"],["introduce","紹介する"]],
+e:[["I don't know ___ to do.","what","何をすればよいか分かりません。"],["Please tell me ___ to go.","where","どこへ行けばよいか教えてください。"],["She knows ___ to make a cake.","how","彼女はケーキの作り方を知っています。"],["I don't know ___ to start.","when","いつ始めればよいか分かりません。"],["He asked me ___ to buy.","which","彼はどちらを買えばよいか私に尋ねました。"],["I don't know ___ to ask.","who","誰に尋ねればよいか分かりません。"]]},
+"2-6":{t:"比較級・最上級・as〜as",w:[["big","大きい"],["small","小さい"],["tall","背が高い"],["short","短い"],["long","長い"],["fast","速い"],["slow","遅い"],["strong","強い"],["weak","弱い"],["young","若い"],["old","古い"],["new","新しい"],["easy","簡単な"],["difficult","難しい"],["important","大切な"],["popular","人気のある"],["famous","有名な"],["beautiful","美しい"],["interesting","面白い"],["good","よい"]],
+e:[["Mt. Fuji is ___ than Mt. Takao.","higher","富士山は高尾山より高いです。"],["This book is ___ than that one.","easier","この本はあの本より簡単です。"],["Ken is the ___ in our class.","tallest","ケンはクラスで一番背が高いです。"],["Soccer is ___ popular than tennis in our school.","more","私たちの学校ではサッカーはテニスより人気があります。"],["This is the ___ interesting book of the three.","most","これは3冊の中で一番面白い本です。"],["She runs as ___ as her brother.","fast","彼女は兄と同じくらい速く走ります。"],["My bag is ___ than yours.","bigger","私のかばんはあなたのより大きいです。"],["Winter is ___ than summer.","colder","冬は夏より寒いです。"],["He is the ___ player on the team.","best","彼はチームで一番よい選手です。"],["Today is ___ than yesterday.","hotter","今日は昨日より暑いです。"],["English is as ___ as math.","important","英語は数学と同じくらい大切です。"],["This problem is more ___ than that one.","difficult","この問題はあの問題より難しいです。"],["She is the ___ girl in the class.","youngest","彼女はクラスで一番若い女の子です。"],["A train is ___ than a bus.","faster","電車はバスより速いです。"]]},
+"2-7":{t:"受け身 be動詞＋過去分詞",w:[["build","建てる"],["sell","売る"],["grow","育てる"],["paint","描く・塗る"],["invite","招待する"],["love","愛する"],["break","壊す"],["catch","つかまえる"],["send","送る"],["keep","保つ"]],
+e:[["This bridge was ___ in 1990.","built","この橋は1990年に建てられました。"],["English is ___ in many countries.","spoken","英語は多くの国で話されています。"],["The book was ___ by a famous writer.","written","その本は有名な作家によって書かれました。"],["Rice is ___ in Japan.","grown","米は日本で育てられています。"],["This car was ___ in Japan.","made","この車は日本で作られました。"],["We were ___ to the party.","invited","私たちはパーティーに招待されました。"]]},
+/* ---- 中3 ---- */
+"3-1":{t:"現在完了（経験）",w:[["ever","今までに"],["never","一度も〜ない"],["once","一度"],["twice","二度"],["abroad","海外へ"],["experience","経験"],["culture","文化"],["history","歴史"],["nature","自然"],["island","島"]],
+e:[["Have you ___ been to Kyoto?","ever","あなたは今までに京都へ行ったことがありますか。"],["I have ___ seen snow.","never","私は一度も雪を見たことがありません。"],["She has ___ that movie twice.","seen","彼女はその映画を二度見たことがあります。"],["___ you ever eaten sushi?","have","あなたは寿司を食べたことがありますか。"],["He has ___ to America once.","been","彼は一度アメリカへ行ったことがあります。"],["We have ___ Mt. Fuji.","climbed","私たちは富士山に登ったことがあります。"]]},
+"3-2":{t:"現在完了（継続・完了）",w:[["already","すでに"],["yet","まだ"],["just","ちょうど"],["since","〜以来"],["recently","最近"],["lose","失くす"],["find","見つける"],["arrive","到着する"],["stay","滞在する"],["live","住む"]],
+e:[["I have ___ finished my homework.","already","私はすでに宿題を終えました。"],["Have you finished ___?","yet","もう終えましたか。"],["She has lived here ___ 2020.","since","彼女は2020年以来ここに住んでいます。"],["We have known him ___ three years.","for","私たちは3年間彼を知っています。"],["He has ___ arrived.","just","彼はちょうど到着したところです。"],["I have ___ my key.","lost","私は鍵を失くしてしまいました。"]]},
+"3-3":{t:"It is 〜 to / want 人 to",w:[["possible","可能な"],["necessary","必要な"],["useful","役に立つ"],["dangerous","危険な"],["glad","うれしい"],["sorry","残念に思う"],["proud","誇りに思う"],["surprised","驚いた"],["careful","注意深い"],["ready","準備ができた"]],
+e:[["It is important ___ study English.","to","英語を勉強することは大切です。"],["I want you ___ help me.","to","私はあなたに手伝ってほしいです。"],["It is easy ___ me to swim.","for","私にとって泳ぐことは簡単です。"],["She was glad ___ see you.","to","彼女はあなたに会えてうれしかったです。"],["He asked me ___ open the door.","to","彼は私にドアを開けるよう頼みました。"],["It is ___ to drive fast.","dangerous","速く運転することは危険です。"]]},
+"3-4":{t:"間接疑問文・分詞",w:[["question","質問"],["reason","理由"],["way","方法"],["place","場所"],["person","人"],["thing","もの"],["broken","壊れた"],["excited","わくわくした"],["sleeping","眠っている"],["running","走っている"]],
+e:[["I don't know ___ he lives.","where","彼がどこに住んでいるか分かりません。"],["Tell me ___ you want.","what","あなたが何をほしいか教えてください。"],["Do you know ___ she is?","who","彼女が誰か知っていますか。"],["The boy ___ soccer is my brother.","playing","サッカーをしている少年は私の弟です。"],["This is a book ___ in English.","written","これは英語で書かれた本です。"],["I saw a dog ___ in the park.","running","私は公園を走っている犬を見ました。"]]},
+"3-5":{t:"関係代名詞 who / which / that",w:[["robot","ロボット"],["machine","機械"],["energy","エネルギー"],["earth","地球"],["environment","環境"],["recycle","リサイクルする"],["protect","守る"],["reduce","減らす"],["reuse","再利用する"],["future","未来"]],
+e:[["The man ___ helped me is kind.","who","私を助けてくれた男性は親切です。"],["This is the book ___ I bought yesterday.","that","これは私が昨日買った本です。"],["I know a girl ___ can speak French.","who","私はフランス語を話せる女の子を知っています。"],["The dog ___ is running is mine.","that","走っている犬は私のです。"],["I have a cat, ___ is very cute.","which","私は猫を飼っていて、それはとてもかわいいです。"],["The boy ___ mother is a teacher is Ken.","whose","お母さんが先生の少年はケンです。"]]},
+"3-6":{t:"仮定法過去",w:[["wish","願う"],["dream","夢"],["peace","平和"],["war","戦争"],["freedom","自由"],["hope","希望"],["world","世界"],["life","生活"],["heart","心"],["power","力"]],
+e:[["If I ___ a bird, I would fly.","were","もし私が鳥なら、飛ぶでしょう。"],["If I had money, I ___ buy a bike.","would","もしお金があれば、自転車を買うでしょう。"],["I wish I ___ speak English well.","could","英語が上手に話せたらいいのに。"],["If you studied hard, you ___ pass the test.","would","一生懸命勉強すれば、テストに合格するでしょう。"],["She talks as if she ___ a queen.","were","彼女はまるで女王のように話します。"],["___ I were you, I would study more.","if","もし私があなたなら、もっと勉強します。"]]}
+};
+/* ===== 道案内表現50問（選択14問＋タイピング穴埋め 初級・中級・上級 各12問） =====
+   英文・日本語訳は先生指定の11フレーズのまま。左側表現は on your left。 */
+function dirChoice(id,jp,sentence,options,correct){
+return {id:id,type:"choice",genre:"選択問題",jp:jp,sentence:sentence,options:options,correct:correct};}
+function dirTyping(id,level,jp,sentence,answer){
+return {id:id,type:"typing",genre:"タイピング穴埋め（"+level+"）",jp:jp,sentence:sentence,answer:answer};}
+var DIRECTIONS=[
+dirChoice(1,"市役所はどこですか。","",["Where is the city hall?","How can I get to the City Hall?","I'm looking for the City Hall.","Pardon me?"],0),
+dirChoice(2,"どうすれば市役所まで行けますか。","",["Where is the city hall?","How can I get to the City Hall?","Go along this street.","Turn left."],1),
+dirChoice(3,"私は市役所を探しています。","",["I'm looking for the City Hall.","Where is the city hall?","You can see it on your right.","Turn right."],0),
+dirChoice(4,"もう一度言ってください。","",["Go along this street.","Pardon me?","Turn left.","How can I get to the City Hall?"],1),
+dirChoice(5,"この道を進んでください。","",["Turn right.","Go along this street.","Where is the city hall?","I'm looking for the City Hall."],1),
+dirChoice(6,"左に曲がってください。","",["Turn right.","Turn left at the first traffic light.","Turn left.","Go along this street."],2),
+dirChoice(7,"右に曲がってください。","",["Turn right at the second traffic light.","Turn left.","You can see it on your right.","Turn right."],3),
+dirChoice(8,"1番目の信号を、左に曲がってください。","Turn left at the ___ traffic light.",["first","second","left","right"],0),
+dirChoice(9,"2番目の信号を、右に曲がってください。","Turn right at the ___ traffic light.",["first","second","city","street"],1),
+dirChoice(10,"それはあなたの左側にあります。","You can see it ___ your left.",["in","at","on","to"],2),
+dirChoice(11,"それはあなたの右側にあります。","You can see it on your ___.",["left","right","hall","street"],1),
+dirChoice(12,"どうすれば市役所まで行けますか。","How can I ___ to the City Hall?",["looking","turn","get","pardon"],2),
+dirChoice(13,"私は市役所を探しています。","I'm ___ for the City Hall.",["looking","going","turning","seeing"],0),
+dirChoice(14,"この道を進んでください。","Go ___ this street.",["left","along","right","first"],1),
+dirTyping(15,"初級","市役所はどこですか。","Where is the city ___?","hall"),
+dirTyping(16,"初級","どうすれば市役所まで行けますか。","How can I ___ to the City Hall?","get"),
+dirTyping(17,"初級","私は市役所を探しています。","I'm ___ for the City Hall.","looking"),
+dirTyping(18,"初級","もう一度言ってください。","___ me?","Pardon"),
+dirTyping(19,"初級","この道を進んでください。","Go ___ this street.","along"),
+dirTyping(20,"初級","左に曲がってください。","Turn ___.","left"),
+dirTyping(21,"初級","右に曲がってください。","Turn ___.","right"),
+dirTyping(22,"初級","1番目の信号を、左に曲がってください。","Turn left at the ___ traffic light.","first"),
+dirTyping(23,"初級","2番目の信号を、右に曲がってください。","Turn right at the ___ traffic light.","second"),
+dirTyping(24,"初級","それはあなたの左側にあります。","You can see it on your ___.","left"),
+dirTyping(25,"初級","それはあなたの右側にあります。","You can see it on your ___.","right"),
+dirTyping(26,"初級","この道を進んでください。","Go along this ___.","street"),
+dirTyping(27,"中級","市役所はどこですか。","Where is ___ ___ ___?","the city hall"),
+dirTyping(28,"中級","どうすれば市役所まで行けますか。","How can I ___ ___ the City Hall?","get to"),
+dirTyping(29,"中級","私は市役所を探しています。","I'm ___ ___ the City Hall.","looking for"),
+dirTyping(30,"中級","もう一度言ってください。","___ ___?","Pardon me"),
+dirTyping(31,"中級","この道を進んでください。","Go ___ ___ ___.","along this street"),
+dirTyping(32,"中級","左に曲がってください。","___ ___.","Turn left"),
+dirTyping(33,"中級","右に曲がってください。","___ ___.","Turn right"),
+dirTyping(34,"中級","1番目の信号を、左に曲がってください。","Turn left at the ___ ___ ___.","first traffic light"),
+dirTyping(35,"中級","2番目の信号を、右に曲がってください。","Turn right at the ___ ___ ___.","second traffic light"),
+dirTyping(36,"中級","それはあなたの左側にあります。","You can see it ___ ___ ___.","on your left"),
+dirTyping(37,"中級","それはあなたの右側にあります。","You can see it ___ ___ ___.","on your right"),
+dirTyping(38,"中級","どうすれば市役所まで行けますか。","How ___ ___ get to the City Hall?","can I"),
+dirTyping(39,"上級","市役所はどこですか。","___ ___ the city hall?","Where is"),
+dirTyping(40,"上級","どうすれば市役所まで行けますか。","___ ___ ___ ___ to the City Hall?","How can I get"),
+dirTyping(41,"上級","私は市役所を探しています。","___ ___ ___ the City Hall.","I'm looking for"),
+dirTyping(42,"上級","もう一度言ってください。","___ ___?","Pardon me"),
+dirTyping(43,"上級","この道を進んでください。","___ ___ ___ ___.","Go along this street"),
+dirTyping(44,"上級","左に曲がってください。","___ ___.","Turn left"),
+dirTyping(45,"上級","右に曲がってください。","___ ___.","Turn right"),
+dirTyping(46,"上級","1番目の信号を、左に曲がってください。","Turn ___ ___ ___ ___ ___ ___.","left at the first traffic light"),
+dirTyping(47,"上級","2番目の信号を、右に曲がってください。","Turn ___ ___ ___ ___ ___ ___.","right at the second traffic light"),
+dirTyping(48,"上級","それはあなたの左側にあります。","You ___ ___ ___ ___ ___ ___.","can see it on your left"),
+dirTyping(49,"上級","それはあなたの右側にあります。","You ___ ___ ___ ___ ___ ___.","can see it on your right"),
+dirTyping(50,"上級","どうすれば市役所まで行けますか。","___ ___ ___ ___ ___ ___ ___ ___?","How can I get to the City Hall")
+];
+/* 学習用リスト（11フレーズ） */
+var DIRECTION_PHRASES=[
+["Where is the city hall?","市役所はどこですか。"],
+["How can I get to the City Hall?","どうすれば市役所まで行けますか。"],
+["I'm looking for the City Hall.","私は市役所を探しています。"],
+["Pardon me?","もう一度言ってください。"],
+["Go along this street.","この道を進んでください。"],
+["Turn left.","左に曲がってください。"],
+["Turn right.","右に曲がってください。"],
+["Turn left at the first traffic light.","1番目の信号を、左に曲がってください。"],
+["Turn right at the second traffic light.","2番目の信号を、右に曲がってください。"],
+["You can see it on your left.","それはあなたの左側にあります。"],
+["You can see it on your right.","それはあなたの右側にあります。"]];
+function fillDirBlanks(sentence,answer){
+var words=String(answer).split(" "),i=0;
+return sentence.replace(/___/g,function(){return words[i++]||"___";});}
+function directionReview(q){
+if(q.type==="choice"){
+var opt=q.options[q.correct];
+if(!q.sentence)return opt+"　"+q.jp;
+if(q.sentence.indexOf("___")>=0)return fillDirBlanks(q.sentence,opt)+"　"+q.jp;
+return q.sentence+" → "+opt+"　"+q.jp;}
+return fillDirBlanks(q.sentence,q.answer)+"　"+q.jp;}
+/* ===== 道案内表現の編集済み問題（先生の編集・配布コードで反映されたもの） =====
+   customDirections が null のときは初期の50問（DIRECTIONS）を出題する */
+var DIR_GENRES=["選択問題","タイピング穴埋め（初級）","タイピング穴埋め（中級）","タイピング穴埋め（上級）"];
+var customDirections=null;
+function cloneDirections(list){return JSON.parse(JSON.stringify(list));}
+function sanitizeDirections(list){
+if(!Array.isArray(list)||!list.length)return null;
+var seen={};
+return list.map(function(q,i){
+q=q||{};
+var genre=DIR_GENRES.indexOf(q.genre)>=0?q.genre:(q.type==="choice"?DIR_GENRES[0]:DIR_GENRES[1]);
+var type=genre===DIR_GENRES[0]?"choice":"typing";
+var id=+q.id;
+if(!id||seen[id]){id=i+1;while(seen[id])id++;}
+seen[id]=1;
+var out={id:id,type:type,genre:genre,jp:String(q.jp||""),sentence:String(q.sentence||"")};
+out.options=[0,1,2,3].map(function(k){return String((q.options&&q.options[k])||"");});
+out.correct=Math.min(3,Math.max(0,+q.correct||0));
+out.answer=String(q.answer||"");
+return out;
+});
+}
+function directionsBank(){return customDirections&&customDirections.length?customDirections:DIRECTIONS;}
+function validDirection(q){
+if(!q||!(q.jp||"").trim())return false;
+if(q.type==="choice")
+return q.options&&q.options.length===4&&q.options.every(function(o){return !!(o||"").trim();})&&q.correct>=0&&q.correct<=3;
+return (q.sentence||"").indexOf("___")>=0&&/[a-z]/i.test(q.answer||"");
+}
+function directionsForGame(){
+var v=directionsBank().filter(validDirection);
+return v.length?v:DIRECTIONS;
+}
+function dirCounts(){
+var c={};DIR_GENRES.forEach(function(g){c[g]=0;});
+directionsBank().forEach(function(q){if(c[q.genre]!==undefined)c[q.genre]++;});
+return c;
+}
+function dirCountsText(){
+var c=dirCounts();
+return "選択"+c[DIR_GENRES[0]]+"問・タイピング穴埋め初級"+c[DIR_GENRES[1]]+"問・中級"+c[DIR_GENRES[2]]+"問・上級"+c[DIR_GENRES[3]]+"問";
+}
+function dirTitle(){return "中1 道案内表現"+directionsBank().length+"問だけ";}
+function directionProblems(){
+var bank=directionsBank(),msgs=[];
+if(bank.length<3)msgs.push("道案内表現は3問以上必要です（現在"+bank.length+"問）");
+bank.forEach(function(q,i){
+var label="問"+(i+1)+"（"+q.genre+"）";
+if(!(q.jp||"").trim())msgs.push(label+"の問題文・日本語訳が空です");
+if(q.type==="choice"){
+var empty=q.options.map(function(o,k){return (o||"").trim()?"":"ABCD"[k];}).filter(Boolean);
+if(empty.length)msgs.push(label+"の選択肢"+empty.join("・")+"が空です");
+}else{
+if((q.sentence||"").indexOf("___")<0)msgs.push(label+"の英文に空らん ___ がありません");
+else if(!/[a-z]/i.test(q.answer||""))msgs.push(label+"の正解が空です");
+}
+});
+return msgs;
+}
+var GRADE_UNITS = {1:10, 2:7, 3:6};
+var MODES = [{id:"1",label:"1分",sub:"チャレンジ",sec:60},{id:"2",label:"2分",sub:"チャレンジ",sec:120},
+{id:"3",label:"3分",sub:"チャレンジ",sec:180},{id:"endless",label:"エンドレス",sub:"ライフが尽きるまで",sec:0}];
+var SPEEDS = [{id:"slow",label:"🐢 ゆっくり",f:0.72},{id:"normal",label:"🐰 ふつう",f:1},{id:"fast",label:"🚀 はやい",f:1.32}];
+/* 初期設定は中1「道案内表現50問だけ」。開いたらそのまま道案内で遊べる。
+   先生画面で通常単元へ切り替えることもできる（unit:6 は中2へ移ったときの初期単元） */
+var sel = {grade:1, unit:6, mode:"2", speed:"normal", onlyAdded:false, directions:true};
+function unitKey(){return sel.grade+"-"+sel.unit;}
+function unitData(){return UNITS[unitKey()];}
+function unitName(){return "中"+sel.grade+" Unit "+sel.unit+"「"+unitData().t+"」";}
+function setName(){return sel.directions?dirTitle():unitName();}
+
+/* ===== 共通 ===== */
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+/* 先生が編集した問題・配布コードで反映された問題（単元キー -> {w,e}） */
+var customBank = {};
+/* 先生が追加した問題（単元キー -> {w,e}）。単元の問題とは別に持つ */
+var addedBank = {};
+/* 初期設定を道案内表現に変えたため、旧設定（中2 Unit 6など）が残っている端末でも
+   開いたら道案内から始まるよう、反映済み設定の保存キーを更新した。
+   記録（td_records）と先生の編集はそのまま引き継ぐ */
+var applied = lsGet("td_applied2", null); /* {grade,unit,mode,speed,onlyAdded,directions,custom,added,dirBank} 生徒画面の設定 */
+if(applied){
+sel.grade=applied.grade; sel.unit=applied.unit; sel.mode=applied.mode; sel.speed=applied.speed;
+sel.onlyAdded=!!applied.onlyAdded;
+sel.directions=applied.directions!==undefined?!!applied.directions:false;
+if(sel.directions) sel.grade=1; /* 道案内は中1向け */
+if(applied.custom) customBank = applied.custom;
+if(applied.added) addedBank = applied.added;
+if(applied.dirBank) customDirections = sanitizeDirections(applied.dirBank);
+}
+var teacherEdits = lsGet("td_teacher_edits", {});
+Object.keys(teacherEdits).forEach(function(k){customBank[k]=teacherEdits[k];});
+var teacherAdded = lsGet("td_teacher_added", {});
+Object.keys(teacherAdded).forEach(function(k){addedBank[k]=teacherAdded[k];});
+var teacherDirections = sanitizeDirections(lsGet("td_teacher_directions", null));
+if(teacherDirections) customDirections = teacherDirections;
+function unitDataEff(key){ key=key||unitKey();
+var base=UNITS[key], c=customBank[key];
+if(c && c.w && c.w.length && c.e && c.e.length) return {t:base.t,w:c.w,e:c.e,custom:true};
+return base;
+}
+/* unitData/unitName を編集反映版に差し替え */
+unitData = function(){return unitDataEff();};
+
+/* ===== 追加問題と出題プール ===== */
+function addedFor(key){key=key||unitKey();var a=addedBank[key];
+return {w:(a&&a.w)||[],e:(a&&a.e)||[]};}
+function validWords(list){return (list||[]).filter(function(w){
+return w&&/^[a-z]+$/.test(w[0]||"")&&!!(w[1]||"").trim();});}
+function validExprs(list){return (list||[]).filter(function(e){
+return e&&(e[0]||"").indexOf("___")>=0&&/^[a-z]+$/.test(e[1]||"");});}
+function addedValid(key){var a=addedFor(key);
+return {w:validWords(a.w),e:validExprs(a.e)};}
+/* 実際に出題される問題。「追加した問題だけ」のときは単元の問題を含めない */
+function poolsFor(key){key=key||unitKey();
+var ud=unitDataEff(key), av=addedValid(key);
+if(sel.onlyAdded&&key===unitKey())
+return {w:av.w,e:av.e,addedW:av.w,addedE:av.e,only:true};
+var w=ud.w.slice(), e=ud.e.slice();
+av.w.forEach(function(x){if(!w.some(function(y){return y[0]===x[0]&&y[1]===x[1];}))w.push(x);});
+av.e.forEach(function(x){if(!e.some(function(y){return y[0]===x[0]&&y[1]===x[1];}))e.push(x);});
+return {w:w,e:e,addedW:av.w,addedE:av.e,only:false};
+}
+
+/* ===== 効果音 ===== */
+var soundOn=true, actx=null;
+function beep(freq,dur,type,vol,when){
+if(!soundOn) return;
+try{
+if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+if(actx.state==="suspended") actx.resume();
+var t=actx.currentTime+(when||0), o=actx.createOscillator(), g=actx.createGain();
+o.type=type||"sine"; o.frequency.value=freq;
+g.gain.setValueAtTime(vol||0.16,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+dur+0.02);
+}catch(e){}
+}
+function sfx(name){
+if(name==="correct"){beep(880,.12,"sine",.18);beep(1320,.16,"sine",.16,.07);}
+else if(name==="wrong"){beep(180,.22,"square",.1);}
+else if(name==="hurt"){beep(140,.35,"sawtooth",.14);beep(90,.4,"sawtooth",.12,.08);}
+else if(name==="magic"){beep(1046,.14,"sine",.15);beep(1568,.18,"sine",.13,.06);beep(2093,.22,"sine",.09,.12);}
+else if(name==="ready"){beep(784,.13,"triangle",.16);beep(1046,.13,"triangle",.16,.1);beep(1318,.24,"triangle",.18,.2);}
+else if(name==="special"){[523,784,1046,1568,2093].forEach(function(f,i){beep(f,.28,"triangle",.17,i*.07);});beep(196,.4,"sawtooth",.1,.05);}
+else if(name==="hit"){beep(220,.16,"square",.14);beep(440,.14,"sine",.14,.05);}
+else if(name==="boss"){beep(196,.3,"square",.14);beep(196,.3,"square",.14,.32);beep(294,.45,"square",.14,.64);}
+else if(name==="over"){[392,330,262,196].forEach(function(f,i){beep(f,.32,"triangle",.16,i*.22);});}
+else if(name==="finish"){[523,659,784,1046].forEach(function(f,i){beep(f,.3,"triangle",.18,i*.14);});}
+}
+
+/* ===== モンスター・城の絵（SVG） ===== */
+var MON_COLORS=[["#ff8fab","#ffd3e2"],["#ffb35c","#ffe3bd"],["#7ed957","#d8f7c3"],["#4fc3f7","#c9efff"],
+["#b388ff","#e6dbff"],["#ff6b6b","#ffd0d0"],["#4dd0c4","#c8f4ef"],["#f7d154","#fdf0bb"]];
+function monsterSVG(i,big){
+var c=big?["#8e44ad","#e6dbff"]:MON_COLORS[i%MON_COLORS.length];
+var horn = big? '<path d="M30 24 Q8 18 6 2 Q22 4 36 14 Z" fill="#ffd21c" stroke="#8a6d3b" stroke-width="2"/><path d="M70 24 Q92 18 94 2 Q78 4 64 14 Z" fill="#ffd21c" stroke="#8a6d3b" stroke-width="2"/>'
+: i%3===0? '<path d="M32 22 L26 4 L44 14 Z" fill="#fff3d6" stroke="#8a6d3b" stroke-width="2"/><path d="M68 22 L74 4 L56 14 Z" fill="#fff3d6" stroke="#8a6d3b" stroke-width="2"/>'
+: i%3===1? '<circle cx="30" cy="14" r="8" fill="'+c[0]+'"/><circle cx="70" cy="14" r="8" fill="'+c[0]+'"/><circle cx="30" cy="14" r="3.5" fill="'+c[1]+'"/><circle cx="70" cy="14" r="3.5" fill="'+c[1]+'"/>'
+: '<path d="M50 16 q4 -14 16 -14 q-2 12 -12 16 Z" fill="#58b368"/>';
+var wings = big? '<path d="M24 46 Q2 30 2 12 Q18 20 30 34 Z" fill="#4a1166"/><path d="M76 46 Q98 30 98 12 Q82 20 70 34 Z" fill="#4a1166"/>'+
+'<path d="M22 62 Q4 62 2 78 Q16 76 26 72 Z" fill="#6c2b8f"/><path d="M78 62 Q96 62 98 78 Q84 76 74 72 Z" fill="#6c2b8f"/>':'';
+var eye = big? '<circle cx="38" cy="44" r="6" fill="#20304a"/><circle cx="62" cy="44" r="6" fill="#20304a"/><circle cx="40" cy="42" r="2" fill="#fff"/><circle cx="64" cy="42" r="2" fill="#fff"/><path d="M32 34 l12 5 M68 34 l-12 5" stroke="#20304a" stroke-width="3.5" stroke-linecap="round"/>'
+: '<circle cx="38" cy="46" r="5.5" fill="#20304a"/><circle cx="62" cy="46" r="5.5" fill="#20304a"/><circle cx="40" cy="44" r="2" fill="#fff"/><circle cx="64" cy="44" r="2" fill="#fff"/>';
+var mouth = big? '<path d="M38 64 q12 8 24 0 l-4 8 h-16 Z" fill="#7a2b3a"/><path d="M42 66 l3 6 3-6 M54 66 l3 6 3-6" fill="#fff"/>'
+: '<path d="M42 62 q8 7 16 0" fill="none" stroke="#20304a" stroke-width="3" stroke-linecap="round"/>';
+var crown = big? '<path d="M34 12 L40 -2 L50 8 L60 -2 L66 12 Z" fill="#ffd21c" stroke="#d98e00" stroke-width="2" transform="translate(0,4)"/>': '';
+return '<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">'+wings+horn+crown+
+'<ellipse cx="22" cy="62" rx="9" ry="13" fill="'+c[0]+'" transform="rotate(18 22 62)"/>'+
+'<ellipse cx="78" cy="62" rx="9" ry="13" fill="'+c[0]+'" transform="rotate(-18 78 62)"/>'+
+'<path d="M50 12 C76 12 88 34 88 56 C88 82 72 94 50 94 C28 94 12 82 12 56 C12 34 24 12 50 12 Z" fill="'+c[0]+'"/>'+
+'<ellipse cx="50" cy="74" rx="22" ry="17" fill="'+c[1]+'"/>'+eye+mouth+
+'<circle cx="28" cy="58" r="6" fill="#ff9db8" opacity=".85"/><circle cx="72" cy="58" r="6" fill="#ff9db8" opacity=".85"/>'+
+'<ellipse cx="36" cy="95" rx="10" ry="4.5" fill="'+c[0]+'"/><ellipse cx="64" cy="95" rx="10" ry="4.5" fill="'+c[0]+'"/></svg>';
+}
+function castleSVG(){
+return '<svg viewBox="0 0 120 150" width="100%" aria-hidden="true">'+
+'<path d="M60 4 L60 26 M60 6 L84 12 L60 20" stroke="#8a6d3b" stroke-width="3" fill="#ff5f8f"/>'+
+'<rect x="34" y="24" width="52" height="18" rx="3" fill="#9db8d9"/>'+
+'<rect x="34" y="14" width="12" height="14" fill="#9db8d9"/><rect x="54" y="14" width="12" height="14" fill="#9db8d9"/><rect x="74" y="14" width="12" height="14" fill="#9db8d9"/>'+
+'<rect x="40" y="42" width="40" height="58" fill="#c3d6ee"/>'+
+'<rect x="6" y="58" width="30" height="66" rx="3" fill="#aec6e4"/><rect x="84" y="58" width="30" height="66" rx="3" fill="#aec6e4"/>'+
+'<rect x="6" y="48" width="10" height="14" fill="#aec6e4"/><rect x="26" y="48" width="10" height="14" fill="#aec6e4"/>'+
+'<rect x="84" y="48" width="10" height="14" fill="#aec6e4"/><rect x="104" y="48" width="10" height="14" fill="#aec6e4"/>'+
+'<rect x="14" y="76" width="14" height="18" rx="7" fill="#ffe9a8"/><rect x="92" y="76" width="14" height="18" rx="7" fill="#ffe9a8"/>'+
+'<rect x="52" y="54" width="16" height="20" rx="8" fill="#ffe9a8"/>'+
+'<rect x="30" y="100" width="60" height="46" fill="#c3d6ee"/>'+
+'<path d="M46 146 v-24 a14 14 0 0 1 28 0 v24 Z" fill="#7a4a2b"/>'+
+'<circle cx="68" cy="126" r="2.6" fill="#ffd21c"/></svg>';
+}
+
+/* ===== 設定画面（生徒画面＋先生画面） ===== */
+var teacherOpen=false;
+function modeObj(){return MODES.filter(function(m){return m.id===sel.mode;})[0];}
+function speedObj(){return SPEEDS.filter(function(s){return s.id===sel.speed;})[0];}
+function todayInfoHTML(){
+var pools0=poolsFor(), addedCount=pools0.addedW.length+pools0.addedE.length;
+if(sel.directions)
+return "🧭 "+esc(dirTitle())+"（"+dirCountsText()+"）<br>⏱ "+
+esc(modeObj().label+modeObj().sub)+"　・　速さ："+esc(speedObj().label);
+return "📚 "+esc(unitName())+"<br>⏱ "+esc(modeObj().label+modeObj().sub)+"　・　速さ："+esc(speedObj().label)+
+(pools0.only?"<br>✏️ 先生が追加した問題だけ（"+addedCount+"問）":
+addedCount?"<br>✏️ 先生の追加問題 "+addedCount+"問入り":"");
+}
+function wordListHTML(){
+if(sel.directions)
+return DIRECTION_PHRASES.map(function(x){
+return '<div class="expr"><b>'+esc(x[0])+"</b>　"+esc(x[1])+"</div>";}).join("");
+var pools=poolsFor();
+return pools.w.map(function(w){return "<div><b>"+esc(w[0])+"</b>　"+esc(w[1])+"</div>";}).join("") +
+pools.e.map(function(e){return '<div class="expr"><b>'+esc(e[0].replace("___",""))+"</b>　"+esc(e[2]||"")+"</div>";}).join("");
+}
+function renderSetup(){
+$("todayinfo").innerHTML = todayInfoHTML();
+$("wordlistsummary").textContent = sel.directions?
+"道案内フレーズ11文を見る":"この単元の単語・重要表現リストを見る";
+$("setinfo").textContent = sel.directions?
+"いまは中1の「道案内表現」：選択問題とタイピング穴埋め（初級・中級・上級）の"+directionsBank().length+"問だけが出題され、単元・追加問題は混ざりません（問題はモンスターとは別に1問ずつ出題されます）。下のSTEP 3で全問を確認・編集できます。Unitのボタンを押すと単元に戻ります。":
+sel.grade===1?
+"中1では、Unitの代わりに「道案内表現」ボタンを押すと、単元ではなく道案内の"+directionsBank().length+"問だけが出題されます。":
+"「道案内表現」は中1向けなので、中1タブの中だけに表示されます。";
+/* 学年タブ（道案内は中1タブの中だけ。中1を選んでいる間は道案内の選択を保ち、
+   中2・中3へ移ると単元に戻る） */
+$("grades").innerHTML=[1,2,3].map(function(g){
+return '<button data-g="'+g+'" class="'+(sel.grade===g?"on":"")+'">中'+g+'</button>';}).join("");
+Array.prototype.forEach.call($("grades").children,function(b){b.onclick=function(){
+var g=+b.dataset.g;
+if(g!==1) sel.directions=false;
+sel.grade=g;
+if(sel.unit>GRADE_UNITS[sel.grade]) sel.unit=GRADE_UNITS[sel.grade]; renderSetup();};});
+/* 単元一覧。道案内表現ボタンは中1タブのときだけ先頭に並べる */
+var uh=sel.grade===1?
+'<button data-dir="1" class="dirbtn'+(sel.directions?" on":"")+'" aria-pressed="'+sel.directions+'">🧭 道案内表現'+(customDirections?" ✏️":"")+'<small>中1向け・'+directionsBank().length+'問だけ（'+dirCountsText()+'）</small></button>':"";
+for(var u=1;u<=GRADE_UNITS[sel.grade];u++){
+var d=unitDataEff(sel.grade+"-"+u);
+uh+='<button data-u="'+u+'" class="'+(!sel.directions&&sel.unit===u?"on":"")+'" aria-pressed="'+(!sel.directions&&sel.unit===u)+'">Unit '+u+(d.custom?" ✏️":"")+'<small>'+esc(d.t)+'</small></button>';
+}
+$("units").innerHTML=uh;
+Array.prototype.forEach.call($("units").children,function(b){b.onclick=function(){
+if(b.dataset.dir){sel.directions=true;sel.grade=1;}
+else{sel.directions=false;sel.unit=+b.dataset.u;}
+renderSetup();};});
+var ud=unitData(), pools=poolsFor();
+$("selinfo").textContent = sel.directions?
+"選択中："+dirTitle()+"（"+dirCountsText()+"）":
+"選択中："+unitName()+"（出題：単語"+pools.w.length+"語・重要表現"+pools.e.length+"問"+
+(pools.only?"・追加問題だけ":ud.custom?"・編集済み":"")+"）";
+/* 単語リスト（生徒画面）。道案内では11フレーズ、「追加だけ」のときは追加問題だけ見せる */
+$("wordcols").innerHTML = wordListHTML();
+/* モード・速さ */
+$("modes").innerHTML=MODES.map(function(m){
+return '<button data-m="'+m.id+'" class="'+(sel.mode===m.id?"on":"")+'">'+m.label+'<small>'+m.sub+'</small></button>';}).join("");
+Array.prototype.forEach.call($("modes").children,function(b){b.onclick=function(){sel.mode=b.dataset.m;renderSetup();};});
+$("speeds").innerHTML=SPEEDS.map(function(s){
+return '<button data-s="'+s.id+'" class="'+(sel.speed===s.id?"on":"")+'">'+s.label+'</button>';}).join("");
+Array.prototype.forEach.call($("speeds").children,function(b){b.onclick=function(){sel.speed=b.dataset.s;renderSetup();};});
+if(teacherOpen) renderEditor();
+}
+
+/* ===== 記録（端末内 localStorage） ===== */
+function loadRecords(){return lsGet("td_records",[]);}
+function renderRecordsInto(el){
+var recs=loadRecords();
+el.innerHTML=MODES.map(function(m){
+var list=recs.filter(function(r){return r.mode===m.id&&r.v===3;})
+.sort(function(a,b){return b.score-a.score;}).slice(0,10);
+var body=list.length? "<ol>"+list.map(function(r){
+return "<li>"+esc(r.name||"ななし")+"　<span class='sc'>"+r.score+"体</span>（"+esc(r.unit)+(r.wave?"・難易度Lv."+r.wave:"")+"）</li>";}).join("")+"</ol>"
+: '<div class="none">まだ記録がありません</div>';
+return '<div class="recbox"><h3>'+m.label+m.sub+'</h3>'+body+'</div>';
+}).join("");
+}
+function renderRecords(){renderRecordsInto($("records"));renderRecordsInto($("records2"));}
+$("clearrec").onclick=function(){
+var b=$("clearrec");
+if(!b.classList.contains("armed")){b.classList.add("armed");b.textContent="本当に全て消しますか？もう一度押すと消えます";return;}
+try{localStorage.removeItem("td_records");}catch(e){}
+b.classList.remove("armed");b.textContent="記録を全て消す";renderRecords();
+};
+
+/* ===== 先生画面（コードで開く） ===== */
+var DEFAULT_TEACHER_CODE="kumamonster1211";
+function hashCode(s){var h=0;for(var i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0;}return "h"+h;}
+function teacherCodeHash(){return lsGet("td_teacher_code",null)||hashCode(DEFAULT_TEACHER_CODE);}
+var appliedSnapshot=null; /* 先生画面を開く前の生徒設定（反映せず閉じたら戻す） */
+$("teacherbtn").onclick=function(){
+$("teachergate").classList.remove("hidden");$("teachergatemsg").textContent="";
+$("teachercodein").value="";$("teachercodein").focus();
+$("teachergate").scrollIntoView({behavior:"smooth",block:"center"});
+};
+$("cancelteacher").onclick=function(){$("teachergate").classList.add("hidden");};
+function openTeacher(){
+if(hashCode($("teachercodein").value.trim())!==teacherCodeHash()){
+$("teachergatemsg").textContent="コードが違います。";sfx("wrong");return;
+}
+$("teachergate").classList.add("hidden");
+appliedSnapshot={grade:sel.grade,unit:sel.unit,mode:sel.mode,speed:sel.speed,onlyAdded:sel.onlyAdded,directions:sel.directions};
+teacherOpen=true;
+$("teacherpanel").classList.remove("hidden");
+$("studentpanel").classList.add("hidden");
+renderSetup();
+window.scrollTo(0,0);
+}
+$("openteacher").onclick=openTeacher;
+$("teachercodein").addEventListener("keydown",function(e){if(e.key==="Enter")openTeacher();});
+function closeTeacher(revert){
+if(revert&&appliedSnapshot){sel.grade=appliedSnapshot.grade;sel.unit=appliedSnapshot.unit;
+sel.mode=appliedSnapshot.mode;sel.speed=appliedSnapshot.speed;sel.onlyAdded=!!appliedSnapshot.onlyAdded;
+sel.directions=!!appliedSnapshot.directions;if(sel.directions)sel.grade=1;}
+teacherOpen=false;
+$("teacherpanel").classList.add("hidden");
+$("studentpanel").classList.remove("hidden");
+renderSetup();window.scrollTo(0,0);
+}
+$("closeteacher").onclick=function(){closeTeacher(true);};
+$("changeteachercode").onclick=function(){
+var v=$("newteachercode").value.trim();
+if(v.length<4){$("distmsg").textContent="先生用コードは4文字以上にしてください。";return;}
+lsSet("td_teacher_code",hashCode(v));$("newteachercode").value="";
+$("distmsg").textContent="✅ 先生用コードを変更しました。初期コードでは開けなくなります。";
+};
+
+/* ===== 問題エディタ ===== */
+function editorInfoHTML(){
+if(sel.directions)
+return "編集中：<b>"+esc(dirTitle())+"</b>（"+dirCountsText()+"）"+(customDirections?"・編集済み":"")+
+"<br>下の一覧で全"+directionsBank().length+"問を確認・編集・追加・削除できます。変更は自動でこの端末に保存され、ゲームの出題と配布コードにも反映されます。この設定では単元の問題・追加問題は出題されません。";
+var ud=unitData(), av=addedValid();
+return "編集中：<b>"+esc(unitName())+"</b>（単元の問題：単語"+ud.w.length+"語・重要表現"+ud.e.length+"問"+
+(ud.custom?"・編集済み":"")+"／追加問題："+(av.w.length+av.e.length)+"問）"+
+"<br>変更は自動でこの端末に保存され、配布コードにも含まれます。「追加した問題だけ」の設定もコードに入ります。";
+}
+function onlyInfoText(){
+if(sel.directions)return "「"+dirTitle()+"」のときは、この切り替えは使われません。";
+var av=addedValid(), n=av.w.length+av.e.length;
+if(sel.onlyAdded)return "いまは「追加した問題だけ」：追加問題"+n+"問（単語"+av.w.length+"・重要表現"+av.e.length+"）だけが出題されます。単元の問題は出ません。";
+if(!n)return "追加問題はまだありません。下の「先生が追加する問題」から追加できます。";
+return "いまは「単元の問題＋追加問題」：追加問題"+n+"問が単元の問題に混ざって出題されます。";
+}
+function updateEditorInfo(){
+if($("editorinfo"))$("editorinfo").innerHTML=editorInfoHTML();
+if($("onlyinfo"))$("onlyinfo").textContent=onlyInfoText();
+}
+/* ===== 道案内表現の編集一覧（全問表示） ===== */
+function editableDirections(){
+if(!customDirections)customDirections=cloneDirections(DIRECTIONS);
+return customDirections;
+}
+function persistDirections(){lsSet("td_teacher_directions",customDirections);}
+function updateDirPreview(el,q){
+var card=el&&el.closest?el.closest(".dircard"):null;
+if(!card)return;
+var pv=card.querySelector(".dirpreview");
+if(pv)pv.textContent="正解の全文："+(validDirection(q)?directionReview(q):"（入力がそろうとここに表示されます）");
+}
+function dirCardHTML(q,i){
+var genreOpts=DIR_GENRES.map(function(g){
+return '<option value="'+esc(g)+'"'+(g===q.genre?" selected":"")+">"+esc(g)+"</option>";}).join("");
+var h='<div class="dircard"><div class="dirhead"><b>問'+(i+1)+"</b>"+
+'<label>ジャンル <select data-dirgenre="1" data-i="'+i+'" aria-label="問'+(i+1)+'のジャンル">'+genreOpts+"</select></label>"+
+'<button class="del" data-dirdel="1" data-i="'+i+'" aria-label="問'+(i+1)+'を削除">✕</button></div>'+
+'<label class="dirfield">問題文・日本語訳<input data-dirf="jp" data-i="'+i+'" value="'+esc(q.jp)+'" placeholder="例：左に曲がってください。" aria-label="問'+(i+1)+'の問題文・日本語訳"></label>'+
+'<label class="dirfield">英文（空らんは ___）<input data-dirf="sentence" data-i="'+i+'" value="'+esc(q.sentence)+'" placeholder="'+(q.type==="choice"?"例：Turn ___ at the first traffic light.（空にすると全文選択）":"例：Turn ___.")+'" aria-label="問'+(i+1)+'の英文"></label>';
+if(q.type==="choice"){
+h+='<div class="diropts">'+q.options.map(function(o,k){
+return '<label class="dirfield">選択肢'+"ABCD"[k]+'<input data-diropt="'+k+'" data-i="'+i+'" value="'+esc(o)+'" aria-label="問'+(i+1)+'の選択肢'+"ABCD"[k]+'"></label>';}).join("")+"</div>"+
+'<label class="dirfield">正解 <select data-dircorrect="1" data-i="'+i+'" aria-label="問'+(i+1)+'の正解">'+
+[0,1,2,3].map(function(k){return '<option value="'+k+'"'+(k===q.correct?" selected":"")+">"+"ABCD"[k]+"</option>";}).join("")+
+"</select></label>";
+}else{
+h+='<label class="dirfield">正解（空らんに入る英語）<input data-dirf="answer" data-i="'+i+'" value="'+esc(q.answer||"")+'" placeholder="例：left／looking for" aria-label="問'+(i+1)+'の正解"></label>';
+}
+h+='<div class="dirpreview">正解の全文：'+esc(validDirection(q)?directionReview(q):"（入力がそろうとここに表示されます）")+"</div></div>";
+return h;
+}
+function renderDirectionsEditor(){
+var bank=directionsBank();
+$("dirsummary").innerHTML="🧭 <b>"+esc(dirTitle())+"</b>　全"+bank.length+"問（"+dirCountsText()+"）"+
+(customDirections?"　✏️ 編集済み":"　初期の50問");
+var resetBtn=$("resetdirections");
+resetBtn.classList.remove("armed");resetBtn.textContent="道案内表現を初期の50問にもどす";
+var html="";
+DIR_GENRES.forEach(function(genre){
+var items=[];
+bank.forEach(function(q,i){if(q.genre===genre)items.push([q,i]);});
+html+="<h3>"+esc(genre)+"（"+items.length+"問）</h3>";
+if(!items.length)html+='<div class="howto">このジャンルの問題はありません。下の「追加」ボタンから増やせます。</div>';
+items.forEach(function(pair){html+=dirCardHTML(pair[0],pair[1]);});
+});
+$("directionslist").innerHTML=html;
+Array.prototype.forEach.call(document.querySelectorAll("#directionslist [data-dirf]"),function(inp){
+inp.onchange=function(){
+var bank2=editableDirections(),q=bank2[+inp.dataset.i];
+if(!q)return;
+q[inp.dataset.dirf]=inp.value.trim();inp.value=q[inp.dataset.dirf];
+persistDirections();validateBank(true);renderSetupLight();updateDirPreview(inp,q);
+};});
+Array.prototype.forEach.call(document.querySelectorAll("#directionslist [data-diropt]"),function(inp){
+inp.onchange=function(){
+var bank2=editableDirections(),q=bank2[+inp.dataset.i];
+if(!q)return;
+q.options[+inp.dataset.diropt]=inp.value.trim();inp.value=q.options[+inp.dataset.diropt];
+persistDirections();validateBank(true);renderSetupLight();updateDirPreview(inp,q);
+};});
+Array.prototype.forEach.call(document.querySelectorAll("#directionslist [data-dircorrect]"),function(selEl){
+selEl.onchange=function(){
+var bank2=editableDirections(),q=bank2[+selEl.dataset.i];
+if(!q)return;
+q.correct=+selEl.value;
+persistDirections();validateBank(true);renderSetupLight();updateDirPreview(selEl,q);
+};});
+Array.prototype.forEach.call(document.querySelectorAll("#directionslist [data-dirgenre]"),function(selEl){
+selEl.onchange=function(){
+var bank2=editableDirections(),i=+selEl.dataset.i,q=bank2[i];
+if(!q)return;
+var genre=selEl.value;
+if(genre===DIR_GENRES[0]&&q.type!=="choice"){
+q.type="choice";q.options=[q.answer||"","","",""];q.correct=0;
+}else if(genre!==DIR_GENRES[0]&&q.type!=="typing"){
+q.type="typing";q.answer=q.options[q.correct]||"";
+}
+q.genre=genre;
+persistDirections();renderSetup();
+var moved=document.querySelector('#directionslist [data-dirgenre][data-i="'+i+'"]');
+if(moved){moved.focus();moved.scrollIntoView({behavior:"smooth",block:"center"});}
+};});
+Array.prototype.forEach.call(document.querySelectorAll("#directionslist [data-dirdel]"),function(b){
+b.onclick=function(){
+var bank2=editableDirections();
+if(bank2.length<=3){$("editmsg").style.color="#d92b2b";$("editmsg").textContent="これ以上減らせません（最低3問必要です）。";return;}
+bank2.splice(+b.dataset.i,1);persistDirections();renderSetup();
+};});
+}
+function newDirectionId(bank){
+var max=0;bank.forEach(function(q){if(q.id>max)max=q.id;});return max+1;
+}
+function focusDirectionQuestion(i){
+var inp=document.querySelector('#directionslist [data-dirf="jp"][data-i="'+i+'"]');
+if(inp){inp.focus();inp.scrollIntoView({behavior:"smooth",block:"center"});}
+}
+$("adddirchoice").onclick=function(){
+var bank=editableDirections();
+bank.push({id:newDirectionId(bank),type:"choice",genre:DIR_GENRES[0],jp:"",sentence:"",options:["","","",""],correct:0,answer:""});
+persistDirections();renderSetup();focusDirectionQuestion(bank.length-1);
+};
+$("adddirtyping").onclick=function(){
+var bank=editableDirections();
+bank.push({id:newDirectionId(bank),type:"typing",genre:DIR_GENRES[1],jp:"",sentence:"___",options:["","","",""],correct:0,answer:""});
+persistDirections();renderSetup();focusDirectionQuestion(bank.length-1);
+};
+$("resetdirections").onclick=function(){
+var b=$("resetdirections");
+if(!b.classList.contains("armed")){
+b.classList.add("armed");b.textContent="本当に初期の50問にもどしますか？編集内容は消えます。もう一度押すともどります";
+return;
+}
+customDirections=null;
+try{localStorage.removeItem("td_teacher_directions");}catch(e){}
+var ap=lsGet("td_applied2",null);
+if(ap&&ap.dirBank){delete ap.dirBank;lsSet("td_applied2",ap);}
+renderSetup();
+$("editmsg").style.color="#1e7a34";$("editmsg").textContent="✅ 道案内表現を初期の50問にもどしました。";
+};
+function renderEditor(){
+var ud=unitData(), ad=addedFor();
+updateEditorInfo();
+$("directionseditor").classList.toggle("hidden",!sel.directions);
+$("normaleditor").classList.toggle("hidden",sel.directions);
+if(sel.directions)renderDirectionsEditor();
+Array.prototype.forEach.call($("onlyseg").children,function(b){
+b.classList.toggle("on",(b.dataset.only==="1")===sel.onlyAdded);
+b.disabled=sel.directions; b.style.opacity=sel.directions?".45":"";
+b.onclick=function(){sel.onlyAdded=(b.dataset.only==="1");renderSetup();};
+});
+/* 先生が追加する問題 */
+$("addedwordeditor").innerHTML=ad.w.map(function(w,i){
+return '<div class="edrow"><input class="en" data-akind="w" data-i="'+i+'" data-f="0" value="'+esc(w[0]||"")+'" placeholder="英単語　例：apple" aria-label="追加の英単語">'+
+'<input class="jp" data-akind="w" data-i="'+i+'" data-f="1" value="'+esc(w[1]||"")+'" placeholder="日本語の意味　例：りんご" aria-label="追加の単語の意味">'+
+'<button class="del" data-adel="w" data-i="'+i+'" aria-label="追加の単語を削除">✕</button></div>';}).join("");
+$("addedexpreditor").innerHTML=ad.e.map(function(e,i){
+return '<div class="edrow"><input class="sent" data-akind="e" data-i="'+i+'" data-f="0" value="'+esc(e[0]||"")+'" placeholder="空らん英文　例：I ___ an apple." aria-label="追加の空らん英文">'+
+'<input class="ans" data-akind="e" data-i="'+i+'" data-f="1" value="'+esc(e[1]||"")+'" placeholder="答え　例：have" aria-label="追加の答え">'+
+'<input class="jp" data-akind="e" data-i="'+i+'" data-f="2" value="'+esc(e[2]||"")+'" placeholder="日本語訳" aria-label="追加の日本語訳">'+
+'<button class="del" data-adel="e" data-i="'+i+'" aria-label="追加の重要表現を削除">✕</button></div>';}).join("");
+Array.prototype.forEach.call(document.querySelectorAll("#addedwordeditor input,#addedexpreditor input"),function(inp){
+inp.onchange=function(){saveAddedField(inp);};
+});
+Array.prototype.forEach.call(document.querySelectorAll("[data-adel]"),function(b){
+b.onclick=function(){deleteAddedItem(b.dataset.adel,+b.dataset.i);};
+});
+/* 単元の問題 */
+$("wordeditor").innerHTML=ud.w.map(function(w,i){
+return '<div class="edrow"><input class="en" data-kind="w" data-i="'+i+'" data-f="0" value="'+esc(w[0])+'" aria-label="英単語">'+
+'<input class="jp" data-kind="w" data-i="'+i+'" data-f="1" value="'+esc(w[1])+'" aria-label="日本語の意味">'+
+'<button class="del" data-del="w" data-i="'+i+'" aria-label="削除">✕</button></div>';}).join("");
+$("expreditor").innerHTML=ud.e.map(function(e,i){
+return '<div class="edrow"><input class="sent" data-kind="e" data-i="'+i+'" data-f="0" value="'+esc(e[0])+'" aria-label="空らん英文">'+
+'<input class="ans" data-kind="e" data-i="'+i+'" data-f="1" value="'+esc(e[1])+'" aria-label="答え">'+
+'<input class="jp" data-kind="e" data-i="'+i+'" data-f="2" value="'+esc(e[2]||"")+'" aria-label="日本語訳">'+
+'<button class="del" data-del="e" data-i="'+i+'" aria-label="削除">✕</button></div>';}).join("");
+Array.prototype.forEach.call(document.querySelectorAll("#wordeditor input,#expreditor input"),function(inp){
+inp.onchange=function(){saveEditorField(inp);};
+});
+Array.prototype.forEach.call(document.querySelectorAll("[data-del]"),function(b){
+b.onclick=function(){deleteEditorItem(b.dataset.del,+b.dataset.i);};
+});
+validateBank(false);
+}
+function editableBank(){
+var key=unitKey();
+if(!customBank[key]){
+var base=UNITS[key];
+customBank[key]={w:base.w.map(function(x){return x.slice();}),e:base.e.map(function(x){return x.slice();})};
+}
+return customBank[key];
+}
+function persistEdits(){
+teacherEdits[unitKey()]=customBank[unitKey()];
+lsSet("td_teacher_edits",teacherEdits);
+}
+function editableAdded(){
+var key=unitKey();
+if(!addedBank[key])addedBank[key]={w:[],e:[]};
+if(!addedBank[key].w)addedBank[key].w=[];
+if(!addedBank[key].e)addedBank[key].e=[];
+return addedBank[key];
+}
+function persistAdded(){
+teacherAdded[unitKey()]=addedBank[unitKey()];
+lsSet("td_teacher_added",teacherAdded);
+}
+function saveEditorField(inp){
+var bank=editableBank(), kind=inp.dataset.kind, i=+inp.dataset.i, f=+inp.dataset.f;
+var v=inp.value.trim();
+if(kind==="w"&&f===0) v=v.toLowerCase();
+if(kind==="e"&&f===1) v=v.toLowerCase();
+bank[kind][i][f]=v; inp.value=v;
+persistEdits(); validateBank(true); renderSetupLight();
+}
+function saveAddedField(inp){
+var bank=editableAdded(), kind=inp.dataset.akind, i=+inp.dataset.i, f=+inp.dataset.f;
+var v=inp.value.trim();
+if(kind==="w"&&f===0) v=v.toLowerCase();
+if(kind==="e"&&f===1) v=v.toLowerCase();
+if(!bank[kind][i])bank[kind][i]=kind==="w"?["",""]:["","",""];
+bank[kind][i][f]=v; inp.value=v;
+persistAdded(); validateBank(true); renderSetupLight();
+}
+function deleteEditorItem(kind,i){
+var bank=editableBank();
+if(bank[kind].length<=3){$("editmsg").style.color="#d92b2b";$("editmsg").textContent="これ以上減らせません（最低3件必要です）。";return;}
+bank[kind].splice(i,1); persistEdits(); renderSetup();
+}
+function deleteAddedItem(kind,i){
+var bank=editableAdded();
+bank[kind].splice(i,1); persistAdded(); renderSetup();
+}
+function focusLastAdded(selector){
+var inputs=document.querySelectorAll(selector+" input");
+if(inputs.length){var last=inputs[inputs.length-1];
+last.focus();last.scrollIntoView({behavior:"smooth",block:"center"});}
+}
+$("addaddedword").onclick=function(){var b=editableAdded();b.w.push(["",""]);persistAdded();renderSetup();focusLastAdded("#addedwordeditor");};
+$("addaddedexpr").onclick=function(){var b=editableAdded();b.e.push(["","",""]);persistAdded();renderSetup();focusLastAdded("#addedexpreditor");};
+$("addword").onclick=function(){var b=editableBank();b.w.push(["word","意味"]);persistEdits();renderSetup();};
+$("addexpr").onclick=function(){var b=editableBank();b.e.push(["I ___ English.","like","私は英語が好きです。"]);persistEdits();renderSetup();};
+$("resetbank").onclick=function(){
+delete customBank[unitKey()]; delete teacherEdits[unitKey()];
+lsSet("td_teacher_edits",teacherEdits); renderSetup();
+$("editmsg").style.color="#1e7a34";$("editmsg").textContent="単元の問題を初期にもどしました（追加問題はそのままです）。";
+};
+function validateBank(showOk){
+if(sel.directions){
+var probs=directionProblems();
+if(probs.length){
+$("editmsg").innerHTML="⚠️ "+esc(probs[0])+(probs.length>1?"（ほか"+(probs.length-1)+"件）":"");
+$("editmsg").style.color="#d92b2b";return false;
+}
+$("editmsg").textContent=showOk?"✅ 道案内表現"+directionsBank().length+"問で出題します。":"";
+$("editmsg").style.color="#1e7a34";return true;
+}
+var ud=unitData(), msgs=[];
+ud.w.forEach(function(w,i){ if(!/^[a-z]+$/.test(w[0])) msgs.push("単語"+(i+1)+"「"+w[0]+"」は小文字の英単語1語にしてください");
+if(!w[1]) msgs.push("単語"+(i+1)+"の意味が空です");});
+ud.e.forEach(function(e,i){ if(e[0].indexOf("___")<0) msgs.push("重要表現"+(i+1)+"に空らん ___ がありません");
+if(!/^[a-z]+$/.test(e[1])) msgs.push("重要表現"+(i+1)+"の答えは小文字の英単語1語にしてください");});
+var ad=addedFor();
+ad.w.forEach(function(w,i){
+if(!(w[0]||"").trim()&&!(w[1]||"").trim())return;
+if(!/^[a-z]+$/.test(w[0]||""))msgs.push("追加の単語"+(i+1)+"は小文字の英単語1語にしてください");
+else if(!(w[1]||"").trim())msgs.push("追加の単語"+(i+1)+"の意味が空です");});
+ad.e.forEach(function(e,i){
+if(!(e[0]||"").trim()&&!(e[1]||"").trim()&&!(e[2]||"").trim())return;
+if((e[0]||"").indexOf("___")<0)msgs.push("追加の重要表現"+(i+1)+"に空らん ___ がありません");
+else if(!/^[a-z]+$/.test(e[1]||""))msgs.push("追加の重要表現"+(i+1)+"の答えは小文字の英単語1語にしてください");});
+var av=addedValid(), addedCount=av.w.length+av.e.length;
+if(sel.onlyAdded&&addedCount<3)
+msgs.push("「追加した問題だけ」にするには、追加問題を3問以上入れてください（現在"+addedCount+"問）");
+if(msgs.length){
+$("editmsg").innerHTML="⚠️ "+esc(msgs[0])+(msgs.length>1?"（ほか"+(msgs.length-1)+"件）":"");
+$("editmsg").style.color="#d92b2b";
+}else if(showOk){
+$("editmsg").textContent="✅ 問題の形はOKです。";$("editmsg").style.color="#1e7a34";
+}else{
+$("editmsg").textContent="";
+}
+return msgs.length===0;
+}
+function renderSetupLight(){ /* エディタ入力中に再描画でフォーカスを失わないための軽量更新 */
+var ud=unitData(), pools=poolsFor();
+$("todayinfo").innerHTML = todayInfoHTML();
+$("selinfo").textContent = sel.directions?
+"選択中："+dirTitle()+"（"+dirCountsText()+"）":
+"選択中："+unitName()+"（出題：単語"+pools.w.length+"語・重要表現"+pools.e.length+"問"+
+(pools.only?"・追加問題だけ":ud.custom?"・編集済み":"")+"）";
+$("wordcols").innerHTML = wordListHTML();
+updateEditorInfo();
+}
+
+/* ===== 配布コード ===== */
+function encodeCode(obj){
+var json=JSON.stringify(obj);
+var b64=btoa(unescape(encodeURIComponent(json)));
+return "TD1."+b64.replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function decodeCode(str){
+str=str.trim();
+if(str.indexOf("TD1.")!==0) throw new Error("bad");
+var b64=str.slice(4).replace(/-/g,"+").replace(/_/g,"/");
+while(b64.length%4) b64+="=";
+return JSON.parse(decodeURIComponent(escape(atob(b64))));
+}
+function currentConfig(){
+var cfg={g:sel.grade,u:sel.unit,m:sel.mode,s:sel.speed,only:sel.onlyAdded?1:0,dir:sel.directions?1:0};
+if(sel.directions){
+/* 編集した道案内問題だけコードに入れる。未編集なら初期の50問がそのまま出る */
+if(customDirections)cfg.dirBank=cloneDirections(customDirections);
+}else{
+var c=customBank[unitKey()];
+if(c){cfg.bank={};cfg.bank[unitKey()]=c;}
+var av=addedValid();
+if(av.w.length||av.e.length){cfg.added={};cfg.added[unitKey()]={w:av.w,e:av.e};}
+}
+return cfg;
+}
+$("makecode").onclick=function(){
+if(!validateBank()){$("distmsg").textContent="⚠️ 問題の形を直してから配布コードを作ってください。";return;}
+var code=encodeCode(currentConfig());
+$("codeout").value=code;
+var av=addedValid(), addedCount=av.w.length+av.e.length;
+$("distmsg").textContent="✅ 配布コードを作りました（"+setName()+"・"+modeObj().label+"・"+speedObj().label+
+(!sel.directions&&customBank[unitKey()]?"・編集した問題入り":"")+
+(sel.directions?(customDirections?"・編集した道案内問題入り":"・初期の50問"):sel.onlyAdded?"・追加した問題だけ"+addedCount+"問":addedCount?"・追加問題"+addedCount+"問入り":"")+
+"）。生徒に渡して、開始画面に貼ってもらってください。";
+};
+$("copycode").onclick=function(){
+var v=$("codeout").value;
+if(!v){$("distmsg").textContent="先に「配布コードを作る」を押してください。";return;}
+function done(){$("distmsg").textContent="✅ コードをコピーしました。";}
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(v).then(done,function(){$("codeout").select();document.execCommand("copy");done();});
+}else{$("codeout").select();document.execCommand("copy");done();}
+};
+function applyConfig(cfg,save){
+if(!UNITS[cfg.g+"-"+cfg.u]) throw new Error("bad unit");
+sel.grade=cfg.g; sel.unit=cfg.u;
+sel.mode=MODES.some(function(m){return m.id===cfg.m;})?cfg.m:"2";
+sel.speed=SPEEDS.some(function(s){return s.id===cfg.s;})?cfg.s:"normal";
+sel.onlyAdded=!!cfg.only;
+sel.directions=!!cfg.dir;
+if(sel.directions) sel.grade=1; /* 道案内は中1向け */
+var custom={};
+if(cfg.bank) Object.keys(cfg.bank).forEach(function(k){
+if(UNITS[k]&&cfg.bank[k].w&&cfg.bank[k].e){custom[k]=cfg.bank[k];customBank[k]=cfg.bank[k];}});
+var added={};
+if(cfg.added) Object.keys(cfg.added).forEach(function(k){
+if(UNITS[k]&&cfg.added[k]){added[k]={w:cfg.added[k].w||[],e:cfg.added[k].e||[]};addedBank[k]=added[k];}});
+/* 道案内コードは、編集済み問題が入っていればそれを、入っていなければ初期の50問に戻す。
+   通常単元のコードでは、先生が編集した道案内問題はそのまま残す */
+var dirBank=null;
+if(sel.directions){
+dirBank=sanitizeDirections(cfg.dirBank);
+customDirections=dirBank;
+try{
+if(dirBank)lsSet("td_teacher_directions",dirBank);
+else localStorage.removeItem("td_teacher_directions");
+}catch(e){}
+}
+/* 「追加だけ」なのに追加問題が足りないコードは、通常出題に落として止まらないようにする */
+if(!sel.directions&&sel.onlyAdded){var av=addedValid();if(av.w.length+av.e.length<3)sel.onlyAdded=false;}
+if(save) lsSet("td_applied2",{grade:sel.grade,unit:sel.unit,mode:sel.mode,speed:sel.speed,
+onlyAdded:sel.onlyAdded,directions:sel.directions,custom:custom,added:added,dirBank:dirBank});
+appliedSnapshot={grade:sel.grade,unit:sel.unit,mode:sel.mode,speed:sel.speed,onlyAdded:sel.onlyAdded,directions:sel.directions};
+}
+$("applydevice").onclick=function(){
+if(!validateBank()){$("distmsg").textContent="⚠️ 問題の形を直してから反映してください。";return;}
+applyConfig(currentConfig(),true);
+$("distmsg").textContent="✅ この端末の生徒画面に反映しました。";
+};
+$("applycode").onclick=function(){
+var v=$("codein").value;
+try{
+var cfg=decodeCode(v);
+applyConfig(cfg,true);
+$("codein").value="";
+$("codemsg").style.color="#1e7a34";
+$("codemsg").textContent="✅ 設定を反映しました："+setName()+"・"+modeObj().label+"・"+speedObj().label+
+(!sel.directions&&sel.onlyAdded?"・先生が追加した問題だけ":"");
+renderSetup();
+}catch(e){
+$("codemsg").style.color="#d92b2b";
+$("codemsg").textContent="コードを読み取れませんでした。先生のコードをそのまま貼ってね。";
+}
+};
+
+/* ===== ゲーム本体 =====
+   問題はモンスターに紐付けず、1問ずつ独立に出題する。
+   正解したら城から光の魔法を放ち、その時点で城に最も近いモンスターを1体倒す
+   （ボスはHPが1減る）。間違い・スキップでは攻撃しない。
+   モンスターは問題とは独立に進み、防衛ラインを超えたらライフが1減って消える。
+   スコアは倒したモンスターの数（必殺技で倒した分も含む）。
+   難易度はスコア（撃破数）で少しずつ上がる：4体ごとにLv.1→最大Lv.8。
+   速さ・出現間隔・問題の難しさ・3回必要なボスの割合が段階的に上がる。 */
+var G=null;
+var LANES=[6,28,50,70]; /* フィールド高さに対する%（レベルバッジ込み） */
+function newBag(items,lastKey){
+var bag=shuffle(items);
+if(bag.length>1&&lastKey&&bag[0][0]===lastKey){var t=bag[0];bag[0]=bag[1];bag[1]=t;}
+return bag;
+}
+function startGame(){
+var pools=sel.directions?{w:[],e:[],only:false,directions:true}:poolsFor();
+if(!sel.directions&&!pools.w.length&&!pools.e.length){var ud0=unitData();pools={w:ud0.w,e:ud0.e,only:false};}
+G={playing:true,paused:false,over:false,finishing:false,pools:pools,directions:!!sel.directions,
+dirBags:null,lastDirId:0,
+combo:0,maxCombo:0,kills:0,sinceBoss:0,bossCount:0,bossKills:0,wave:1,diff:1,lives:5,
+gauge:0,specialUses:0,specialKills:0,
+elapsed:0,remain:modeObj().sec,spawnT:3.0,enemies:[],boss:null,shots:[],
+question:null,renderedQId:0,qSeq:0,
+mistakes:{},hintCount:0,correct:0,attempts:0,saved:false,typedLen:0,
+wordBag:newBag(pools.w),exprBag:newBag(pools.e),lastWord:"",lastExpr:"",monIdx:Math.floor(Math.random()*8)};
+$("setup").classList.add("hidden");$("result").classList.add("hidden");
+$("game").classList.remove("hidden");
+var field=$("field");
+Array.prototype.slice.call(field.querySelectorAll(".enemy,.pop,.boom,.magicbolt,.magictrail,.castfx,.specialwave"))
+.forEach(function(e){e.remove();});
+$("castle").innerHTML=castleSVG();
+$("pauseov").classList.add("hidden");
+$("typebox").value="";$("q-msg").textContent="";
+$("h-timelab").textContent=modeObj().sec?"のこり時間":"経過時間";
+updateDefenseLine();
+nextQuestion(); /* 問題はモンスターとは別に、最初から1問出しておく */
+/* 最初から数体見えるように置く（防衛ラインからは離しておく） */
+makeEnemy("normal",{x:fieldW()*0.58,laneIdx:1});
+makeEnemy("normal",{x:fieldW()*0.76,laneIdx:3});
+makeEnemy("normal",{x:fieldW()-84,laneIdx:0});
+showBanner(setName()+(pools.only?"　追加問題だけ！":"")+"　正解して城から魔法を放とう！",2400);
+updateHUD();updateTargetMarker();
+G.lastTs=performance.now();
+cancelAnimationFrame(G.raf);G.raf=requestAnimationFrame(tick);
+setTimeout(function(){$("typebox").focus();},60);
+}
+function fieldW(){return $("field").clientWidth;}
+function castleX(){return Math.min(112,fieldW()*0.16)+34;} /* 防衛ラインの位置 */
+function updateDefenseLine(){$("defenseline").style.left=castleX()+"px";}
+/* ===== スコア（撃破数）で上がる難易度 =====
+   4体倒すごとに1レベル、最大Lv.8。急に難しくならないよう少しずつ上げる */
+var DIFF_MAX=8, DIFF_STEP=4;
+function diffLevelForKills(kills){return Math.min(DIFF_MAX,1+Math.floor(kills/DIFF_STEP));}
+function diffLv(){return G?G.diff:1;}
+/* モンスターの速さ倍率（既に出ているモンスターにも効く） */
+function diffSpeedF(){return [0.92,1,1.08,1.16,1.25,1.34,1.43,1.52][diffLv()-1];}
+/* 出現間隔の基準秒（レベルが上がるほど短い） */
+function spawnInterval(){
+var base=[4.6,4.35,4.1,3.85,3.6,3.35,3.1,2.85][diffLv()-1];
+return base/speedObj().f*(G.directions?1.22:1);
+}
+/* 撃破数から難易度を更新する。上がったら true（wave は記録互換のため難易度と同期） */
+function updateDifficulty(){
+var lv=diffLevelForKills(G.kills),up=lv>G.diff;
+G.diff=lv;G.wave=lv;return up;
+}
+function diffBannerText(){return "⬆️ 難易度 Lv."+G.diff+"！モンスターが少し速く、問題も少し難しくなるよ";}
+/* ===== 問題の出題（モンスターとは独立） ===== */
+/* 単元問題：序盤は短い答えを、後半は長い答えを少し出やすくする（袋から重み付きで引く） */
+function drawFromBag(bag,answerOf){
+var k=[-0.20,-0.12,-0.04,0.04,0.10,0.15,0.19,0.22][diffLv()-1];
+var total=0,weights=bag.map(function(item){
+var w=Math.exp(k*Math.min(14,(answerOf(item)||"").length));total+=w;return w;});
+var r=Math.random()*total,idx=bag.length-1;
+for(var i=0;i<bag.length;i++){r-=weights[i];if(r<=0){idx=i;break;}}
+return bag.splice(idx,1)[0];
+}
+function drawWordRaw(){
+if(!G.wordBag.length) G.wordBag=newBag(G.pools.w,G.lastWord);
+var w=drawFromBag(G.wordBag,function(x){return x[0];});G.lastWord=w[0];return w;
+}
+function drawExprRaw(){
+if(!G.exprBag.length) G.exprBag=newBag(G.pools.e,G.lastExpr);
+var e=drawFromBag(G.exprBag,function(x){return x[1];});G.lastExpr=e[1];return e;
+}
+/* 追加問題が単語だけ／重要表現だけでも出題できるようにする */
+function drawWord(){
+if(G.pools.w.length)return drawWordRaw();
+var e=drawExprRaw();return [e[1],e[0]];
+}
+function drawExpr(){
+if(G.pools.e.length)return drawExprRaw();
+var w=drawWordRaw();return [w[1],w[0],w[1]];
+}
+function exprReview(e){
+if(e[0].indexOf("___")>=0)
+return e[1]+"　"+e[0].replace("___","（"+e[1]+"）")+(e[2]?" "+e[2]:"");
+return e[1]+"　"+(e[2]||e[0]);
+}
+/* 道案内表現：ジャンルごとの袋から、難易度に応じた割合で引く。
+   序盤は選択・初級中心、後半は中級・上級の割合が増える */
+var DIR_WEIGHTS=[ /* [選択, 初級, 中級, 上級]（難易度Lv.1〜8） */
+[45,40,12,3],[35,35,22,8],[25,30,30,15],[18,24,35,23],
+[12,18,38,32],[8,14,38,40],[5,10,35,50],[5,8,32,55]];
+function dirBagFor(genre){
+if(!G.dirBags)G.dirBags={};
+if(!G.dirBags[genre]||!G.dirBags[genre].length){
+var items=directionsForGame().filter(function(q){return q.genre===genre;});
+G.dirBags[genre]=shuffle(items);
+}
+return G.dirBags[genre];
+}
+function drawDirectionQuestion(){
+var weights=DIR_WEIGHTS[diffLv()-1],avail=[];
+DIR_GENRES.forEach(function(genre,i){
+if(directionsForGame().some(function(q){return q.genre===genre;}))
+avail.push({genre:genre,w:weights[i]});
+});
+if(!avail.length)avail=[{genre:DIR_GENRES[1],w:1}];
+var total=avail.reduce(function(a,x){return a+x.w;},0),r=Math.random()*total,pick=avail[avail.length-1];
+for(var i=0;i<avail.length;i++){r-=avail[i].w;if(r<=0){pick=avail[i];break;}}
+var bag=dirBagFor(pick.genre);
+if(!bag.length){ /* 編集でそのジャンルが空になった等の保険 */
+var all=directionsForGame();var q0=all[Math.floor(Math.random()*all.length)];
+G.lastDirId=q0.id;return q0;
+}
+var q=bag.pop();
+if(q.id===G.lastDirId&&bag.length){var t=bag[0];bag[0]=q;q=t;}
+G.lastDirId=q.id;return q;
+}
+function makeQuestion(){
+G.qSeq++;
+var base={id:G.qSeq,hintLv:1,wrongChoices:[]};
+if(G.directions){
+var q=drawDirectionQuestion();
+base.q=q;base.qtype=q.type;base.genre=q.genre;base.jp=q.jp;base.label=q.sentence||q.jp;
+base.review=directionReview(q);
+if(q.type==="choice"){base.answer="";base.answerDisplay="";}
+else{
+base.answerDisplay=q.answer;
+/* スペースと「'」は打たなくてよい：文字だけを比べる */
+base.answer=q.answer.toLowerCase().replace(/[^a-z]/g,"");
+}
+return base;
+}
+/* 単元問題：序盤は英単語中心、難易度が上がるほど重要表現の割合を増やす */
+var exprP=[0.15,0.22,0.30,0.38,0.45,0.52,0.58,0.65][diffLv()-1];
+if(G.pools.e.length&&(!G.pools.w.length||Math.random()<exprP)){
+var e=drawExpr();
+base.qtype="typing";base.genre="重要表現";base.jp=e[2]||"";base.label=e[0];
+base.answer=e[1];base.answerDisplay=e[1];base.review=exprReview(e);
+}else{
+var w=drawWord();
+base.qtype="typing";base.genre="英単語";base.jp=w[1];base.label=w[1];
+base.answer=w[0];base.answerDisplay=w[0];
+base.review=w[1].indexOf("___")>=0?exprReview([w[1],w[0],""]):w[0]+"　"+w[1];
+}
+return base;
+}
+function nextQuestion(){
+G.question=makeQuestion();
+resetTyping();
+renderQuestion();
+}
+/* ===== モンスター（問題とは独立に進む） ===== */
+function makeEnemy(kind,opts){
+opts=opts||{};
+var laneIdx=opts.laneIdx!==undefined?opts.laneIdx:Math.floor(Math.random()*LANES.length);
+var el=document.createElement("div");
+el.className="enemy"+(kind==="boss"?" boss":"");
+var hp=opts.hp||1;
+var en={kind:kind,el:el,
+x:opts.x!==undefined?opts.x:fieldW()+(kind==="boss"?95:70),
+laneIdx:laneIdx,topPx:0,elH:0,elHKey:"",level:G.diff,monIdx:G.monIdx++,
+hp:hp,maxHp:hp,pending:0,
+/* speed は難易度Lv.1相当の基準。実際の移動では diffSpeedF() を掛けるので、
+   難易度が上がると既に出ているモンスターも少しずつ速くなる */
+speed:kind==="boss"
+?fieldW()*0.024*speedObj().f*(G.directions?0.85:1)
+:fieldW()*0.036*(0.85+Math.random()*0.35)*speedObj().f*(G.directions?0.82:1)};
+renderEnemy(en);
+$("field").appendChild(el);
+positionEnemy(en); /* 追加後に実寸で測り直して、フィールド内に収める */
+G.enemies.push(en);
+if(kind==="boss")G.boss=en;
+return en;
+}
+function bossHearts(en){return "❤".repeat(Math.max(0,en.hp))+"🖤".repeat(Math.max(0,(en.maxHp||en.hp)-en.hp));}
+/* モンスターに付けるのはレベル・難易度のバッジだけ。問題文は下の問題バーにだけ出す。
+   ボスは残りHP（ハートと「あと○回」）もバッジの中に表示する */
+function enemyBadge(en){
+if(en.kind==="boss")
+return {text:"👑 ボス Lv."+(en.level||G.diff||1)+"・HP "+bossHearts(en)+" あと"+en.hp+"回",cls:""};
+return {text:"Lv."+(en.level||G.diff||1),cls:""};
+}
+function renderEnemy(en){
+en.elH=0; /* 中身が変わったら高さを測り直す */
+var badge=enemyBadge(en);
+en.el.innerHTML='<div class="lvtag'+badge.cls+'" aria-label="'+esc(badge.text)+'">'+esc(badge.text)+
+'</div><div class="mon">'+monsterSVG(en.monIdx,en.kind==="boss")+"</div>";
+positionEnemy(en);
+}
+/* レベルバッジ＋モンスター全体がフィールド内に収まる位置に置く。
+   レーンは「収まる範囲」を等分して割り当て、下端を越えないようにする。
+   重なり順は上のレーンを手前にして、下の敵のバッジが
+   上のモンスターの顔を隠さないようにする。 */
+function positionEnemy(en){
+var field=$("field"), fieldH=field.clientHeight;
+/* フィールドの高さが変わるとコンテナクエリでモンスターの大きさも変わるので、高さもキーに入れる */
+var key=field.clientWidth+"|"+fieldH+"|"+window.innerHeight;
+if(!en.elH||en.elHKey!==key){
+var h=en.el.offsetHeight;
+if(h>0){en.elH=h;en.elHKey=key;}
+}
+var elH=en.elH||120;
+en.el.style.left="0px";
+if(en.kind==="boss"){
+var half=elH/2;
+var center=Math.min(Math.max(fieldH*0.52,half+2),Math.max(half+2,fieldH-half-4));
+if(elH>fieldH-6)center=fieldH/2;
+en.topPx=center;
+en.el.style.top=center+"px";
+en.el.style.transform="translate("+en.x+"px,-50%)";
+return;
+}
+en.el.style.zIndex=8-(en.laneIdx||0);
+var top;
+if(elH>=fieldH-6){
+/* どうしても収まらないときは、顔が見えるよう下端に合わせる（バッジの上が切れる） */
+top=fieldH-elH-4;
+}else{
+var maxTop=fieldH-elH-6;
+top=2+((en.laneIdx||0)/(LANES.length-1))*Math.max(0,maxTop-2);
+}
+en.topPx=top;
+en.el.style.top=top+"px";
+en.el.style.transform="translateX("+en.x+"px)";
+}
+function showBanner(text,ms){
+var b=$("banner");b.textContent=text;b.classList.remove("hidden");
+clearTimeout(showBanner.t);showBanner.t=setTimeout(function(){b.classList.add("hidden");},ms||2000);
+}
+function updateSpecialUI(){
+var btn=$("specialbtn");if(!btn||!G)return;
+var pct=Math.min(100,Math.round(G.gauge));
+$("special-fill").style.width=pct+"%";
+var ready=G.gauge>=100;
+btn.disabled=!ready;
+btn.classList.toggle("ready",ready);
+$("special-label").textContent=ready?"✨ 必殺技 OK！":"✨ 必殺技";
+$("special-state").textContent=ready?"ボタン／スペースキー！":"ゲージ "+pct+"%";
+}
+function updateHUD(){
+$("h-score").textContent=G.kills+"体"; /* スコア＝倒したモンスターの数 */
+$("h-combo").textContent=G.combo;
+$("chip-combo").classList.toggle("hot",G.combo>=6);
+$("h-wave").textContent="Lv."+G.diff;
+$("chip-diff").className="chip diff lv"+G.diff;
+$("h-difflab").textContent=G.diff>=DIFF_MAX?"難易度 MAX":"難易度・あと"+(G.diff*DIFF_STEP-G.kills)+"体";
+updateSpecialUI();
+$("h-life").textContent="❤".repeat(Math.max(0,G.lives))+"🖤".repeat(Math.max(0,5-G.lives));
+var t=modeObj().sec?Math.max(0,Math.ceil(G.remain)):Math.floor(G.elapsed);
+$("h-time").textContent=Math.floor(t/60)+":"+("0"+(t%60)).slice(-2);
+$("chip-time").classList.toggle("low",!!modeObj().sec&&G.remain<=10);
+}
+/* 正解したときに魔法攻撃の標的になるモンスター：城に最も近いモンスター。
+   すでに魔法が向かっていて倒れることが決まっているモンスターは除く
+   （ボスは残りHPより飛んでいる魔法が少ない間は、続けて標的になる） */
+/* モンスターの先頭（城に近い側）の位置。ボスは大きい分、先頭が前に出る */
+function frontX(en){return en.x-(en.kind==="boss"?105:34);}
+function nearestTarget(){
+var list=G.enemies.filter(function(en){return en.hp-en.pending>0;})
+.sort(function(a,b){return frontX(a)-frontX(b);});
+return list.length?list[0]:null;
+}
+function updateTargetMarker(){
+var target=nearestTarget();
+G.enemies.forEach(function(en){en.el.classList.toggle("target",en===target);});
+}
+function removeEnemy(en){
+var i=G.enemies.indexOf(en);if(i>=0)G.enemies.splice(i,1);
+if(en===G.boss)G.boss=null;
+en.el.remove();
+}
+function fxPop(x,y,text,color){
+var p=document.createElement("div");p.className="pop";p.textContent=text;
+if(color)p.style.color=color;
+p.style.left=x+"px";p.style.top=y+"px";$("field").appendChild(p);
+setTimeout(function(){p.remove();},920);
+}
+function enemyY(en){
+return (en.topPx||0)+(en.kind==="boss"?10:44);
+}
+function fxBoom(en,emoji){
+var b=document.createElement("div");b.className="boom";b.textContent=emoji||"💥";
+b.style.left=en.x+"px";b.style.top=enemyY(en)+"px";$("field").appendChild(b);
+setTimeout(function(){b.remove();},480);
+}
+/* ===== 城からの魔法攻撃 ===== */
+function castleMagicOrigin(){
+var fieldH=$("field").clientHeight,castle=$("castle");
+var x=2+(castle.offsetWidth||104)*0.55;
+var y=fieldH*0.84-(castle.offsetHeight||130)+34; /* 城の塔のあたり */
+return {x:x,y:Math.max(36,Math.min(fieldH-30,y))};
+}
+function fireMagic(){
+var target=nearestTarget();
+if(!target)return false;
+target.pending++;
+var ball=document.createElement("div");ball.className="magicbolt";
+$("field").appendChild(ball);
+var o=castleMagicOrigin();
+var shot={target:target,el:ball,t:0,dur:0.30,trailT:0,
+x0:o.x,y0:o.y,x1:target.x,y1:enemyY(target)};
+ball.style.left=shot.x0+"px";ball.style.top=shot.y0+"px";
+G.shots.push(shot);
+var cast=document.createElement("div");cast.className="castfx";cast.textContent="✨";
+cast.style.left=shot.x0+"px";cast.style.top=shot.y0+"px";
+$("field").appendChild(cast);
+setTimeout(function(){cast.remove();},400);
+sfx("magic");
+updateTargetMarker();
+return true;
+}
+function impactShot(shot){
+shot.el.remove();
+var en=shot.target;
+en.pending=Math.max(0,en.pending-1);
+if(G.enemies.indexOf(en)<0)return;
+en.hp--;
+fxBoom(en,"✨");
+if(en.hp<=0){
+fxPop(en.x,enemyY(en)-26,en.kind==="boss"?"ボス撃破！ +1体":"+1体",
+en.kind==="boss"?"#7a1fa2":null);
+killEnemy(en);
+}else{
+/* ボスはHPが減って、少しだけ押し返される */
+en.x=Math.min(fieldW()+40,en.x+fieldW()*0.035);
+renderEnemy(en);positionEnemy(en);
+fxPop(en.x,enemyY(en)-26,"ボスHP −1","#7a1fa2");
+showBanner("ボスに魔法攻撃ヒット！残りHP "+bossHearts(en)+"　あと"+en.hp+"回で倒せる！",1900);
+sfx("hit");
+}
+updateHUD();updateTargetMarker();
+}
+function processShots(dt){
+G.shots.slice().forEach(function(shot){
+shot.t+=dt;
+var p=Math.min(1,shot.t/shot.dur);
+var x=shot.x0+(shot.x1-shot.x0)*p;
+var y=shot.y0+(shot.y1-shot.y0)*p-Math.sin(Math.PI*p)*26;
+shot.el.style.left=x+"px";shot.el.style.top=y+"px";
+/* 光の軌跡 */
+shot.trailT-=dt;
+if(shot.trailT<=0&&p<1){
+shot.trailT=0.045;
+var tr=document.createElement("div");tr.className="magictrail";
+tr.style.left=x+"px";tr.style.top=y+"px";$("field").appendChild(tr);
+setTimeout(function(){tr.remove();},400);
+}
+if(p>=1){
+var i=G.shots.indexOf(shot);if(i>=0)G.shots.splice(i,1);
+impactShot(shot);
+}
+});
+}
+/* タイムオーバー・ゲーム終了の直前に飛んでいる魔法は、命中させて数える */
+function flushShots(){
+while(G.shots.length){
+var shot=G.shots.shift();
+impactShot(shot);
+}
+}
+function killEnemy(en,opts){
+opts=opts||{};
+var wasBoss=en.kind==="boss";
+removeEnemy(en);
+G.kills++;
+if(wasBoss){
+G.bossKills++;G.sinceBoss=0;
+if(!opts.quiet){showBanner("👑 ボスを倒した！",2200);sfx("finish");}
+}else if(!G.boss){
+G.sinceBoss++;
+}
+var leveled=updateDifficulty();
+if(leveled&&!opts.quiet)showBanner(diffBannerText(),2300);
+if(!opts.deferBoss&&!wasBoss&&!G.boss&&!G.finishing&&G.sinceBoss>=6)spawnBoss();
+updateHUD();updateTargetMarker();
+return leveled;
+}
+/* ボスは魔法攻撃2回／3回で倒せる2種類。最初のボスは2回で、
+   難易度が上がるほど3回必要なボスの割合が増える */
+function spawnBoss(){
+var p3=[0,0.25,0.40,0.55,0.70,0.82,0.88,0.92][diffLv()-1];
+var hp=(G.bossCount>0&&Math.random()<p3)?3:2;
+G.bossCount++;G.sinceBoss=0;
+makeEnemy("boss",{hp:hp});
+showBanner("👑 ボス出現！魔法攻撃"+hp+"回で倒せるよ",2800);sfx("boss");
+updateTargetMarker();
+}
+/* ===== 必殺技：ゲージ満タンでボタン／スペースキー =====
+   城に近いモンスターを最大3体まとめて倒し、残りは押し返し、
+   ボスには2回分のダメージ。倒した分はスコア（撃破数）に入る */
+function useSpecial(){
+if(!G||!G.playing||G.paused||G.over||G.gauge<100)return;
+var normals=G.enemies.filter(function(en){return en.kind==="normal"&&en.hp-en.pending>0;})
+.sort(function(a,b){return frontX(a)-frontX(b);});
+var boss=(G.boss&&G.boss.hp-G.boss.pending>0)?G.boss:null;
+if(!normals.length&&!boss){
+$("q-msg").textContent="必殺技はモンスターが出てから使おう！ゲージはそのまま残るよ";
+$("typebox").focus();return;
+}
+G.gauge=0;G.specialUses++;
+sfx("special");
+/* 城から広がる光の波 */
+var o=castleMagicOrigin(),wave=document.createElement("div");
+wave.className="specialwave";wave.style.left=o.x+"px";wave.style.top=o.y+"px";
+$("field").appendChild(wave);setTimeout(function(){wave.remove();},760);
+var targets=normals.slice(0,3),rest=normals.slice(3);
+var killed=0,bossDmg=0,leveled=false;
+targets.forEach(function(en){fxBoom(en,"🌟");});
+rest.forEach(function(en){
+en.x=Math.min(fieldW()+50,en.x+fieldW()*0.16);
+positionEnemy(en);fxPop(en.x,enemyY(en)-24,"押し返した！","#2b7de0");
+});
+if(boss){
+bossDmg=Math.min(2,boss.hp-boss.pending);
+fxBoom(boss,"🌟");
+boss.hp-=bossDmg;
+if(boss.hp<=0){
+fxPop(boss.x,enemyY(boss)-30,"ボス撃破！ +1体","#7a1fa2");
+if(killEnemy(boss,{quiet:true,deferBoss:true}))leveled=true;
+killed++;
+}else{
+boss.x=Math.min(fieldW()+40,boss.x+fieldW()*0.07);
+renderEnemy(boss);positionEnemy(boss);
+fxPop(boss.x,enemyY(boss)-30,"ボスHP −"+bossDmg,"#7a1fa2");
+}
+}
+targets.forEach(function(en){
+if(G.enemies.indexOf(en)<0)return;
+fxPop(en.x,enemyY(en)-26,"+1体",null);
+if(killEnemy(en,{quiet:true,deferBoss:true}))leveled=true;
+killed++;
+});
+G.specialKills+=killed;
+var msg="🌟 必殺技！"+(killed?killed+"体倒したよ（スコアに入るよ）":"モンスターを押し返したよ")+
+(boss&&bossDmg&&G.boss===boss?"　ボスHP −"+bossDmg+"（あと"+boss.hp+"回）":"")+
+(leveled?"　⬆️ 難易度 Lv."+G.diff+"！":"");
+showBanner(msg,2700);
+updateHUD();updateTargetMarker();
+/* 必殺技でボス出現条件を満たしたら、少し置いてから出す（表示が重ならないように） */
+if(!G.boss&&!G.finishing&&G.sinceBoss>=6){
+var gameRef=G;
+setTimeout(function(){
+if(G===gameRef&&G.playing&&!G.over&&!G.boss&&G.sinceBoss>=6)spawnBoss();
+},1500);
+}
+$("typebox").focus();
+}
+/* モンスターが防衛ラインを超えたら、ライフが1減ってそのモンスターは消える */
+function reachCastle(en){
+if(G.over)return;
+var wasBoss=en.kind==="boss";
+removeEnemy(en);
+G.combo=0;
+if(wasBoss)G.sinceBoss=0;
+G.lives=Math.max(0,G.lives-1);sfx("hurt");
+var f=$("field");f.classList.add("flash");setTimeout(function(){f.classList.remove("flash");},260);
+var c=$("castle");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");
+showBanner((wasBoss?"ボス":"モンスター")+"が防衛ラインを超えた！ライフ−1（のこり"+G.lives+"）",2000);
+updateHUD();updateTargetMarker();
+if(G.lives<=0)finishGame("over");
+}
+function tick(ts){
+if(!G||!G.playing) return;
+var dt=Math.min(0.05,(ts-G.lastTs)/1000);G.lastTs=ts;
+if(!G.paused&&!G.over){
+G.elapsed+=dt;
+if(modeObj().sec){G.remain-=dt;if(G.remain<=0){G.remain=0;updateHUD();finishGame("time");return;}}
+updateDefenseLine();
+/* 出現（問題とは独立） */
+G.spawnT-=dt;
+var normalCount=G.enemies.filter(function(e){return e.kind==="normal";}).length;
+if(G.enemies.length<2)G.spawnT=Math.min(G.spawnT,0.7);
+if(G.spawnT<=0&&normalCount<(G.boss?4:5)){
+makeEnemy("normal");G.spawnT=spawnInterval()*(0.8+Math.random()*0.45);
+}
+/* 魔法の命中 */
+processShots(dt);
+if(G.over)return;
+/* 移動（魔法が向かっているモンスターは、その間だけ止まる。
+   難易度倍率を掛けるので、レベルが上がると全員少しずつ速くなる） */
+var lineX=castleX();
+G.enemies.slice().forEach(function(en){
+if(G.over)return;
+if(en.pending<=0)en.x-=en.speed*diffSpeedF()*dt;
+positionEnemy(en);
+en.el.classList.toggle("near",frontX(en)<lineX+130);
+if(frontX(en)<=lineX)reachCastle(en);
+});
+updateHUD();updateTargetMarker();
+}
+G.raf=requestAnimationFrame(tick);
+}
+
+/* ===== 入力（問題は1問に集中。標的が変わっても問題は変わらない） ===== */
+function addMistake(q){if(q&&q.review)G.mistakes[q.review]=true;}
+/* 正解：城から魔法を放って、次の問題へ進む。必殺技ゲージもたまる */
+function correctAnswer(){
+if(!G||!G.playing||G.paused||G.over)return;
+G.correct++;G.attempts++;
+G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);
+var wasReady=G.gauge>=100;
+G.gauge=Math.min(100,G.gauge+11+Math.min(6,Math.floor(G.combo/3)));
+var fired=fireMagic();
+nextQuestion();
+if(!fired){
+sfx("correct");
+$("q-msg").textContent="正解！でもモンスターがいなかった…次の問題だよ";
+}
+if(!wasReady&&G.gauge>=100){
+sfx("ready");
+var o=castleMagicOrigin();fxPop(Math.max(90,o.x+30),Math.max(34,o.y-44),"✨ 必殺技OK！","#a31645");
+$("q-msg").textContent="✨ 必殺技ゲージ満タン！ボタンかスペースキーで発動できるよ";
+}
+updateHUD();
+$("typebox").focus();
+}
+/* 間違い：攻撃しない。同じ問題にもう一度挑戦する（ゲージは減らない） */
+function wrongAnswer(){
+G.attempts++;G.combo=0;sfx("wrong");
+addMistake(G.question);
+updateHUD();
+}
+/* スキップ：攻撃しないで次の問題へ進む（ゲージは減らない） */
+function skipQuestion(){
+if(!G||!G.playing||G.paused||G.over)return;
+G.attempts++;G.combo=0;
+addMistake(G.question);
+nextQuestion();
+$("q-msg").textContent="スキップしたよ。攻撃なしで次の問題！";
+updateHUD();
+$("typebox").focus();
+}
+/* 常時ヒント：最初の文字（「もっとヒント」で少しずつ増える）と文字数。
+   複数単語の答えでは、単語数と文字数（スペース・「'」を除く）を出す */
+function hintText(q){
+var disp=q.answerDisplay||q.answer, len=q.answer.length;
+if(len<=1)return "💡 ヒント："+len+"文字だよ";
+var shown="",count=0,want=Math.max(1,q.hintLv||1);
+for(var i=0;i<disp.length&&count<want;i++){
+shown+=disp.charAt(i);
+if(/[a-zA-Z]/.test(disp.charAt(i)))count++;
+}
+var words=disp.split(" ").length;
+return "💡 ヒント：「"+shown+"」から始まる・"+(words>1?words+"語・":"")+len+"文字";
+}
+function renderHint(){
+var q=G&&G.question;
+if(q&&q.qtype!=="choice")$("q-hint").textContent=hintText(q);
+}
+/* 答えのマスを作る。単語ごとにまとめて、長い答えは単語の切れ目で
+   2行へ折り返す（1マスが細くなりすぎないよう幅に下限がある）。
+   「'」は最初から表示する */
+function buildCells(n,placeholder,display){
+var box=$("q-cells");box.innerHTML="";
+var total=display?display.length:n;
+/* 1行あたりの目安のマス数：長い答えは2行に分ける前提で数える */
+box.style.setProperty("--per-row",String(Math.max(1,total>14?Math.ceil(total/2):total)));
+box.classList.toggle("many",total>14);
+$("q-answer").classList.toggle("long",total>14);
+$("typebox").classList.toggle("longans",total>16);
+var li=0;
+var addWord=function(word){
+var group=document.createElement("span");
+group.className="cellword";
+for(var j=0;j<word.length;j++){
+var ch=word.charAt(j),cell=document.createElement("span");
+if(ch==="'"){cell.className="cell punct";cell.textContent="'";}
+else{
+cell.className="cell"+(placeholder?" placeholder":"");
+if(!placeholder)cell.dataset.li=li++;
+cell.textContent=placeholder?"？":"";
+}
+group.appendChild(cell);
+}
+box.appendChild(group);
+};
+if(placeholder||!display){
+addWord(new Array(n+1).join("x"));
+return;
+}
+display.split(" ").forEach(function(word){if(word)addWord(word);});
+}
+/* 入力中の文字を左からマスへ入れる。消すとマスも空に戻る。
+   そのマスに入るべき文字と違う文字は赤くして、消して打ち直せば色が戻る */
+function syncCells(){
+var q=G&&G.question;
+if(!q||q.qtype==="choice")return;
+var v=$("typebox").value;
+var cells=$("q-cells").querySelectorAll(".cell[data-li]");
+if(cells.length!==q.answer.length){buildCells(q.answer.length,false,q.answerDisplay);
+cells=$("q-cells").querySelectorAll(".cell[data-li]");}
+for(var i=0;i<cells.length;i++){
+var ch=v.charAt(i);
+cells[i].textContent=ch;
+cells[i].classList.toggle("filled",!!ch);
+cells[i].classList.toggle("wrong",!!ch&&ch!==q.answer.charAt(i));
+cells[i].classList.toggle("next",i===v.length);
+}
+}
+/* 次の問題へ進んだら、前の問題で打った文字を空欄・入力欄から消す */
+function resetTyping(){
+$("typebox").value="";
+$("typebox").classList.remove("wrong");
+if(G)G.typedLen=0;
+}
+/* 選択問題に答える（タップ／クリック／1〜4キー） */
+function answerChoice(idx){
+if(!G||!G.playing||G.paused||G.over)return;
+var q=G.question;
+if(!q||q.qtype!=="choice")return;
+if((q.wrongChoices||[]).indexOf(idx)>=0)return;
+if(idx===q.q.correct){
+$("q-msg").textContent="";
+correctAnswer();
+}else{
+q.wrongChoices.push(idx);
+wrongAnswer();
+$("q-msg").textContent="ちがうよ…攻撃なし。もう一度選んでみよう！";
+var btns=$("q-choices").children;
+if(btns[idx]){btns[idx].disabled=true;btns[idx].classList.add("wrong");}
+}
+}
+function renderChoices(q){
+var box=$("q-choices");box.innerHTML="";
+q.q.options.forEach(function(opt,i){
+var b=document.createElement("button");
+b.type="button";
+b.innerHTML='<span class="letter">'+"ABCD".charAt(i)+'</span><span>'+esc(opt)+
+'</span><span class="key">'+(i+1)+'キー</span>';
+if((q.wrongChoices||[]).indexOf(i)>=0){b.disabled=true;b.classList.add("wrong");}
+b.onclick=function(){answerChoice(i);};
+box.appendChild(b);
+});
+}
+/* 入力欄のすぐ上に、いま取り組む1問だけを大きく表示する */
+function renderQuestion(){
+if(!G||!G.question)return;
+var q=G.question;
+G.renderedQId=q.id;
+$("q-msg").textContent="";
+var bar=$("questionbar"),tag=$("q-tag"),main=$("q-main"),sub=$("q-sub");
+bar.className="";
+sub.textContent="";
+/* 空らんは下線1本だけ。空らんが多いときは短くする */
+var blanked=function(s){
+var many=(s.match(/___/g)||[]).length>3;
+return esc(s).replace(/___/g,'<span class="blank'+(many?" many":"")+'" aria-label="空らん"></span>');};
+if(G.directions&&q.q){
+tag.textContent="問題｜"+q.genre+
+(q.qtype==="choice"?"｜A〜Dから選ぼう":"｜空らんの英語をタイプしよう")+"｜正解で魔法攻撃！";
+if(q.q.sentence){
+main.innerHTML='<span class="q-jp">'+esc(q.jp)+"</span>"+blanked(q.q.sentence);
+}else{
+main.textContent=q.jp;
+}
+if(q.qtype==="choice"){
+$("q-answer").classList.add("hidden");
+$("q-answer").classList.remove("long");
+$("typebox").classList.remove("longans");
+$("q-choices").classList.remove("hidden");
+renderChoices(q);
+$("typebox").placeholder="A〜Dをタップ！";
+}else{
+$("q-choices").classList.add("hidden");
+$("q-answer").classList.remove("hidden");
+renderHint();buildCells(q.answer.length,false,q.answerDisplay);syncCells();
+$("typebox").placeholder=(q.answerDisplay||"").length>16?"タイプ！":"空らんの英語をタイプ！";
+}
+return;
+}
+$("q-choices").classList.add("hidden");
+$("q-answer").classList.remove("hidden");
+if(q.label.indexOf("___")>=0){
+tag.textContent="問題｜"+q.genre+"｜空らんに入る語をタイプしよう｜正解で魔法攻撃！";
+main.innerHTML=(q.jp?'<span class="q-jp">'+esc(q.jp)+"</span>":"")+blanked(q.label);
+}else{
+tag.textContent="問題｜"+q.genre+"｜日本語に合う英単語をタイプしよう｜正解で魔法攻撃！";
+main.textContent=q.label;
+}
+$("typebox").placeholder=(q.answerDisplay||"").length>16?"タイプ！":"英単語をタイプ！";
+renderHint();buildCells(q.answer.length,false,q.answerDisplay);syncCells();
+}
+$("typebox").addEventListener("input",function(){
+if(!G||!G.playing||G.paused||G.over)return;
+var v=this.value.trim().toLowerCase();
+this.value=v.replace(/[^a-z]/g,"");v=this.value;
+$("q-msg").textContent="";
+G.typedLen=v.length;
+syncCells();
+if(!v)return;
+var q=G.question;
+if(q&&q.qtype!=="choice"&&q.answer===v){
+this.value="";G.typedLen=0;
+$("q-msg").textContent="";
+correctAnswer();
+}
+});
+$("typebox").addEventListener("keydown",function(e){
+if(!G||!G.playing)return;
+if(e.key==="Enter"){
+var v=this.value.trim().toLowerCase();
+if(!v||G.paused||G.over)return;
+/* Enterで確定して外れたらミス（攻撃なし。同じ問題にもう一度挑戦） */
+wrongAnswer();
+this.value="";G.typedLen=0;this.classList.add("wrong");
+var box=this;setTimeout(function(){box.classList.remove("wrong");},380);
+$("q-msg").textContent="ちがうよ…攻撃なし。もう一度考えてみよう！";
+syncCells();
+}
+});
+document.addEventListener("keydown",function(e){
+if(!G||!G.playing||G.paused||G.over)return;
+/* スペースキーで必殺技（答えにスペースは要らないので入力とぶつからない） */
+if(e.key===" "||e.key==="Spacebar"){
+e.preventDefault();
+if(G.gauge>=100)useSpecial();
+return;
+}
+if(G.question&&G.question.qtype==="choice"&&["1","2","3","4"].indexOf(e.key)>=0){
+e.preventDefault();answerChoice(+e.key-1);
+}
+});
+$("specialbtn").onclick=function(){useSpecial();};
+$("skipbtn").onclick=skipQuestion;
+$("hintbtn").onclick=function(){
+if(!G||!G.playing||G.paused||G.over)return;
+var q=G.question;if(!q)return;
+if(q.qtype==="choice"){$("q-msg").textContent="選択問題はヒントなし！A〜Dから選んでみよう";return;}
+/* 最後の1文字は自分で思い出す分として残す */
+var cap=Math.max(1,q.answer.length-1);
+if((q.hintLv||1)>=cap){
+$("q-msg").textContent="ヒントはここまで！あと少し考えてみよう";
+$("typebox").focus();return;
+}
+q.hintLv=Math.min(cap,(q.hintLv||1)+1);
+G.hintCount++;
+$("q-msg").textContent="";
+renderHint();
+$("typebox").focus();
+};
+
+/* ===== 一時停止・その他 ===== */
+function setPaused(p){
+  if(!G||G.over)return;
+  G.paused=p;$("pauseov").classList.toggle("hidden",!p);
+  if(!p){G.lastTs=performance.now();$("typebox").focus();}
+}
+$("pausebtn").onclick=function(){setPaused(true);};
+$("resumebtn").onclick=function(){setPaused(false);};
+$("restartbtn").onclick=function(){$("pauseov").classList.add("hidden");startGame();};
+$("quitbtn").onclick=function(){
+  G.playing=false;cancelAnimationFrame(G.raf);
+  $("game").classList.add("hidden");$("setup").classList.remove("hidden");
+  if(teacherOpen){/* 先生の試しプレイ後は先生画面へ */}
+  renderSetup();renderRecords();
+};
+$("soundbtn").onclick=function(){
+  soundOn=!soundOn;$("soundbtn").textContent=soundOn?"🔊":"🔇";
+  if(G&&G.playing)$("typebox").focus();
+};
+$("startbtn").onclick=function(){sfx("correct");startGame();};
+$("teacherstart").onclick=function(){
+  if(!validateBank()){$("distmsg").textContent="⚠️ 問題の形を直してから試してください。";return;}
+  sfx("correct");startGame();
+};
+
+/* ===== 終了・結果 ===== */
+function finishGame(reason){
+  if(G.over)return;
+  G.finishing=true;
+  flushShots(); /* 飛んでいる魔法は命中させて、倒した数に入れる */
+  G.over=true;G.playing=false;cancelAnimationFrame(G.raf);
+  sfx(reason==="over"?"over":"finish");
+  var mins=Math.max(0.2,(modeObj().sec?modeObj().sec-G.remain:G.elapsed)/60);
+  var rate=G.kills/mins; /* 1分あたりに倒した数でランクを付ける */
+  var rank=rate>=11?"🏆 ランク S":rate>=8.5?"🥇 ランク A":rate>=6?"🥈 ランク B":rate>=3.5?"🥉 ランク C":"🌱 ランク D";
+  $("r-title").textContent=reason==="over"?"ゲームオーバー…ライフがなくなったよ":"⏰ タイムアップ！結果発表！";
+  $("r-score").textContent=G.kills+"体";
+  $("r-rank").textContent=rank;
+  var acc=G.attempts?Math.round(G.correct/G.attempts*100):100;
+  $("r-meta").innerHTML=
+    esc(modeObj().label+modeObj().sub)+"　・　"+esc(setName())+(G.pools&&G.pools.only?"（追加問題だけ）":"")+"<br>"+
+    "倒したモンスター：<b>"+G.kills+"体</b>（うちボス"+G.bossKills+"体・必殺技で"+G.specialKills+"体）　のこりライフ：<b>"+G.lives+"</b>　到達難易度：<b>Lv."+G.diff+"</b><br>"+
+    "最大コンボ：<b>"+G.maxCombo+"</b>　正解："+G.correct+"問　正答率："+acc+"%　必殺技："+G.specialUses+"回　もっとヒント："+G.hintCount+"回";
+  var misses=Object.keys(G.mistakes);
+  $("reviewpanel").classList.toggle("hidden",!misses.length);
+  $("review").innerHTML=misses.map(function(m){
+    var parts=m.split("　");
+    return "<div><b>"+esc(parts[0])+"</b><br>"+esc(parts.slice(1).join("　"))+"</div>";}).join("");
+  $("savebtn").disabled=false;$("savebtn").textContent="記録を保存する";
+  $("game").classList.add("hidden");$("result").classList.remove("hidden");
+  renderRecords();window.scrollTo(0,0);
+}
+$("savebtn").onclick=function(){
+  if(!G||G.saved)return;
+  var recs=loadRecords();
+  recs.push({name:$("r-name").value.trim(),score:G.kills,mode:sel.mode,v:3,
+    unit:sel.directions?"道案内"+directionsBank().length+"問":"中"+sel.grade+" U"+sel.unit+(sel.onlyAdded?" 追加だけ":""),kills:G.kills,wave:G.wave,date:Date.now()});
+  lsSet("td_records",recs.slice(-300));
+  G.saved=true;this.disabled=true;this.textContent="✅ 保存しました";
+  renderRecords();
+};
+$("againbtn").onclick=function(){startGame();};
+$("homebtn").onclick=function(){
+  $("result").classList.add("hidden");$("setup").classList.remove("hidden");
+  renderSetup();renderRecords();window.scrollTo(0,0);
+};
+
+/* ===== 初期表示（生徒画面） ===== */
+renderSetup();renderRecords();
+</script>
+</body>
+</html>
